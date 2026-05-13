@@ -12,13 +12,18 @@ namespace EcoGame.Player
         [Header("Movement Settings")]
         [SerializeField] private float _moveSpeed = 5f;
         
+        [Header("Animation Settings")]
+        [SerializeField] private Animator _animator;
+
         private Rigidbody2D _rb;
         private Vector2 _moveInput;
+        private Vector2 _lastDirection = new Vector2(0, -1); // M?c ??nh h??ng m?t xu?ng d??i
 
         private void Awake()
         {
             // Component Caching
             _rb = GetComponent<Rigidbody2D>();
+            if (_animator == null) _animator = GetComponent<Animator>();
             
             // Prevent the character from rotating due to physics collisions
             _rb.freezeRotation = true;
@@ -41,12 +46,31 @@ namespace EcoGame.Player
         {
             // Apply movement in FixedUpdate for consistent physics simulation
             ApplyMovement();
+            UpdateAnimation();
         }
 
         private void ApplyMovement()
         {
             // Update velocity based on move input and speed
             _rb.linearVelocity = _moveInput * _moveSpeed;
+        }
+
+        private void UpdateAnimation()
+        {
+            if (_animator == null) return;
+
+            // N?u nhân v?t ?ang di chuy?n, l?u l?i h??ng di chuy?n cu?i cùng
+            if (_moveInput.magnitude > 0.1f)
+            {
+                _lastDirection = _moveInput;
+            }
+
+            // Truy?n giá tr? vào Animator
+            _animator.SetFloat("Horizontal", _moveInput.x);
+            _animator.SetFloat("Vertical", _moveInput.y);
+            _animator.SetFloat("LastHorizontal", _lastDirection.x);
+            _animator.SetFloat("LastVertical", _lastDirection.y);
+            _animator.SetFloat("Speed", _moveInput.magnitude);
         }
     }
 }
