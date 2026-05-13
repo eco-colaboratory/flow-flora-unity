@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace EcoGame.Player
 {
     /// <summary>
-    /// Handles 2D character movement using Unity's New Input System and Rigidbody2D.
+    /// Handles 2D character movement and animation parameter updates using Unity's New Input System and Rigidbody2D.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
@@ -17,7 +17,7 @@ namespace EcoGame.Player
 
         private Rigidbody2D _rb;
         private Vector2 _moveInput;
-        private Vector2 _lastDirection = new Vector2(0, -1); // M?c ??nh h??ng m?t xu?ng d??i
+        private Vector2 _lastDirection = new Vector2(0, -1); // Default facing direction: Down
 
         private void Awake()
         {
@@ -55,17 +55,20 @@ namespace EcoGame.Player
             _rb.linearVelocity = _moveInput * _moveSpeed;
         }
 
+        /// <summary>
+        /// Updates Animator parameters based on movement input and state.
+        /// </summary>
         private void UpdateAnimation()
         {
             if (_animator == null) return;
 
-            // N?u nhân v?t ?ang di chuy?n, l?u l?i h??ng di chuy?n cu?i cùng
+            // If the character is moving, store the last movement direction for idle states
             if (_moveInput.magnitude > 0.1f)
             {
                 _lastDirection = _moveInput;
             }
 
-            // Truy?n giá tr? vào Animator
+            // Pass values to the Animator Controller
             _animator.SetFloat("Horizontal", _moveInput.x);
             _animator.SetFloat("Vertical", _moveInput.y);
             _animator.SetFloat("LastHorizontal", _lastDirection.x);
