@@ -41,5 +41,20 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 3273475317
+    locked: 0
+  - name: Plot
+    uniqueID: 2415629785
+    locked: 0
+  - name: Flower
+    uniqueID: 2262469735
+    locked: 0
+  - name: Player
+    uniqueID: 1973629337
+    locked: 0
+  - name: Icon
+    uniqueID: 3374053629
+    locked: 0
   m_RenderingLayers:
   - Default
