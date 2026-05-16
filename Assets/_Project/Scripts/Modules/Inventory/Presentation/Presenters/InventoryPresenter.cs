@@ -28,22 +28,50 @@ namespace EcoGame.Inventory.Presentation.Presenters
                 _view.UpdateDetails(metadata);
             };
             _view.OnUseClicked += async itemId => {
-                bool success = await InventoryManager.Instance.UseItem(itemId);
-                if (success)
+                var metadata = InventoryManager.Instance.GetItemMetadata(itemId);
+                
+                bool isSeed = (metadata != null && metadata.Category == EcoGame.Inventory.Domain.Entities.ItemCategory.Seed) || 
+                              itemId.ToLower().Contains("seed");
+
+                if (isSeed)
                 {
-                    Debug.Log($"[InventoryPresenter] Successfully used {itemId}");
+                    // Don't consume the seed right now. Equip it to the planting tool.
+                    if (EcoGame.Garden.Application.Managers.InteractionManager.Instance != null)
+                    {
+                        EcoGame.Garden.Application.Managers.InteractionManager.Instance.SelectSeedToPlant(itemId);
+                        _view.SetVisible(false); // Close the bag automatically
+                    }
+                }
+                else if (metadata == null)
+                {
+                    Debug.LogError($"[InventoryPresenter] Cannot use item '{itemId}' because its metadata is missing from the Catalog.");
+                }
+                else
+                {
+                    // Generic item consumption (e.g. food/potion)
+                    bool success = await InventoryManager.Instance.UseItem(itemId);
+                    if (success)
+                    {
+                        Debug.Log($"[InventoryPresenter] Successfully used {itemId}");
+                    }
                 }
             };
 
             // Initial render
-            _view.RenderInventory(InventoryManager.Instance.GetCurrentInventory(), InventoryManager.Instance.GetItemMetadata);
-            _view.SetVisible(false); // Hide by default
+            _view.SetVisible(false);
+            RefreshAndRender();
+        }
+
+        private void RefreshAndRender()
+        {
+            var items = InventoryManager.Instance.GetCurrentInventory();
+            _view.RenderInventory(items, InventoryManager.Instance.GetItemMetadata);
         }
 
         public void OpenInventory()
         {
             _view.SetVisible(true);
-            _view.RenderInventory(InventoryManager.Instance.GetCurrentInventory(), InventoryManager.Instance.GetItemMetadata);
+            RefreshAndRender();
         }
     }
 }

@@ -70,23 +70,47 @@ namespace EcoGame.Garden.Application.Managers
         {
             if (InventoryManager.Instance == null) return;
 
-            // Register effects for specific items
-            InventoryManager.Instance.RegisterItemEffect("seed_rose", (id) => StartPlantingFlow("rose"));
-            InventoryManager.Instance.RegisterItemEffect("seed_sunflower", (id) => StartPlantingFlow("sunflower"));
-            InventoryManager.Instance.RegisterItemEffect("fert_basic", (id) => ApplyGlobalFertilizer(10));
-            InventoryManager.Instance.RegisterItemEffect("fert_premium", (id) => ApplyGlobalFertilizer(50));
+            var allItems = InventoryManager.Instance.GetAllItemDatas();
+            
+            foreach (var item in allItems)
+            {
+                if (item == null || item.Definition == null) continue;
+
+                var itemId = item.Definition.Id;
+                var category = item.Definition.Category;
+
+                if (category == EcoGame.Inventory.Domain.Entities.ItemCategory.Seed)
+                {
+                    InventoryManager.Instance.RegisterItemEffect(itemId, (id) => StartPlantingFlow(id));
+                }
+                else if (category == EcoGame.Inventory.Domain.Entities.ItemCategory.Consumable)
+                {
+                    // For now, assume consumables are fertilizers
+                    InventoryManager.Instance.RegisterItemEffect(itemId, (id) => ApplyFertilizerEffect(id));
+                }
+            }
         }
 
-        private void StartPlantingFlow(string plantType)
+        private void StartPlantingFlow(string itemId)
         {
-            Debug.Log($"[GardenManager] UI should now enter Planting Mode for: {plantType}");
-            // In a real implementation, this would update the UI state to allow clicking a plot to plant
+            if (InteractionManager.Instance != null)
+            {
+                InteractionManager.Instance.SelectSeedToPlant(itemId);
+                Debug.Log($"[GardenManager] Started planting flow for seed: {itemId}");
+            }
+            else
+            {
+                Debug.LogError("[GardenManager] InteractionManager instance not found!");
+            }
         }
 
-        private void ApplyGlobalFertilizer(int xp)
+        private void ApplyFertilizerEffect(string itemId)
         {
-            Debug.Log($"[GardenManager] Applying {xp} XP to all plants (Global Fertilizer Effect)");
-            // Simulated effect
+            var metadata = InventoryManager.Instance.GetItemMetadata(itemId);
+            int xp = metadata != null ? metadata.XpBonus : 10;
+
+            Debug.Log($"[GardenManager] Applying {xp} XP effect for: {itemId}");
+            // In a real implementation, this could apply XP to the current selected plant
         }
 
         /// <summary>

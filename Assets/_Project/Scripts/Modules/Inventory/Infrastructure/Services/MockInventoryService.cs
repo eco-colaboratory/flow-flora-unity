@@ -19,11 +19,8 @@ namespace EcoGame.Inventory.Infrastructure.Services
             // Initial mock data
             _mockInventory = new List<InventoryItem>
             {
-                new InventoryItem("seed_rose", 5),
-                new InventoryItem("seed_sunflower", 3),
-                new InventoryItem("fert_basic", 10),
-                new InventoryItem("fert_premium", 2)
-            };
+                new InventoryItem("seed_1", 10),
+                new InventoryItem("seed_2", 5),            };
         }
 
         public async Task<List<InventoryItem>> GetInventoryAsync()

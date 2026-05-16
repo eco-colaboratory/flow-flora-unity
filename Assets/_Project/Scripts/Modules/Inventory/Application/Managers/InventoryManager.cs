@@ -25,7 +25,9 @@ namespace EcoGame.Inventory.Application.Managers
         private UseItemUseCase _useItemUseCase;
 
         private List<InventoryItem> _currentInventory = new List<InventoryItem>();
-        private Dictionary<string, ItemDefinition> _itemMetadata = new Dictionary<string, ItemDefinition>();
+
+        [Header("Data Catalog")]
+        [SerializeField] private EcoGame.Inventory.Infrastructure.Data.ItemCatalogSO _itemCatalog;
 
         [Header("Settings")]
         [SerializeField] private bool _useMockData = true;
@@ -63,6 +65,15 @@ namespace EcoGame.Inventory.Application.Managers
 
         private async void Start()
         {
+            if (_itemCatalog != null)
+            {
+                Debug.Log($"[InventoryManager] Catalog loaded with {_itemCatalog.AllItems.Count} items.");
+            }
+            else
+            {
+                Debug.LogError("[InventoryManager] Item Catalog is MISSING! Please assign it in the Inspector.");
+            }
+            
             await RefreshInventory();
         }
 
@@ -116,10 +127,32 @@ namespace EcoGame.Inventory.Application.Managers
 
         public List<InventoryItem> GetCurrentInventory() => new List<InventoryItem>(_currentInventory);
         
+        public EcoGame.Inventory.Infrastructure.Data.ItemDataSO GetItemData(string itemId)
+        {
+            if (_itemCatalog != null)
+            {
+                var data = _itemCatalog.GetItemByID(itemId);
+                if (data == null)
+                {
+                    Debug.LogWarning($"[InventoryManager] Item ID '{itemId}' not found in Item Catalog! Please add it to the AllItems list in the Catalog asset.");
+                }
+                return data;
+            }
+            Debug.LogError("[InventoryManager] Item Catalog is not assigned in the Inspector!");
+            return null;
+        }
+
+        public List<EcoGame.Inventory.Infrastructure.Data.ItemDataSO> GetAllItemDatas()
+        {
+            if (_itemCatalog != null)
+                return _itemCatalog.AllItems;
+            return new List<EcoGame.Inventory.Infrastructure.Data.ItemDataSO>();
+        }
+
         public ItemDefinition GetItemMetadata(string itemId)
         {
-            // In a real app, this would query a central Registry or Addressables
-            return null; 
+            var data = GetItemData(itemId);
+            return data != null ? data.Definition : null;
         }
     }
 }

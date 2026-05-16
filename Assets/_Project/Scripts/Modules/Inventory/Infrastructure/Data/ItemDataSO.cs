@@ -10,8 +10,18 @@ namespace EcoGame.Inventory.Infrastructure.Data
     public class ItemDataSO : ScriptableObject
     {
         [SerializeField] private ItemDefinition _definition;
+        
+        [Header("UI Visuals")]
+        [Tooltip("The icon that represents this item in the inventory and UI.")]
+        [SerializeField] private Sprite _icon;
+        
+        [Header("Gameplay Objects (For Seeds)")]
+        [Tooltip("The actual plant prefab to spawn when this seed is planted on a plot.")]
+        [SerializeField] private GameObject _plantPrefab;
 
         public ItemDefinition Definition => _definition;
+        public Sprite Icon => _icon;
+        public GameObject PlantPrefab => _plantPrefab;
 
         /// <summary>
         /// Updates the local definition with data from the server (e.g., balancing changes).

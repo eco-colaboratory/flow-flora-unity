@@ -41,23 +41,52 @@ namespace EcoGame.Garden.Application.Controllers
                     return;
                 }
 
-                // 2. Create the care action for planting
+                // 2. Identify WHICH seed they are planting
+                string seedToPlantId = InteractionManager.Instance.ActiveSeedId;
+                GameObject prefabToGrow = _flowerPrefab; // Default fallback
+
+                if (!string.IsNullOrEmpty(seedToPlantId) && EcoGame.Inventory.Application.Managers.InventoryManager.Instance != null)
+                {
+                    var seedData = EcoGame.Inventory.Application.Managers.InventoryManager.Instance.GetItemData(seedToPlantId);
+                    if (seedData != null)
+                    {
+                        if (seedData.PlantPrefab != null)
+                        {
+                            prefabToGrow = seedData.PlantPrefab;
+                        }
+                        else
+                        {
+                            Debug.LogWarning($"[PlotController] Seed '{seedToPlantId}' found in catalog but has no Plant Prefab assigned!");
+                        }
+                    }
+                }
+
+                // 3. Create the care action for planting
                 var plantAction = new CareAction(_plotId, "PLANT");
 
-                // 3. Send action to GardenManager
+                // 4. Send action to GardenManager
                 if (GardenManager.Instance != null)
                 {
                     GardenManager.Instance.SyncActions(new List<CareAction> { plantAction });
                 }
 
                 // --- FLOWER DISPLAY CODE ---
-                if (_flowerPrefab != null)
+                if (prefabToGrow != null)
                 {
                     // Create a flower at the center position of the plot (transform.position)
-                    _currentPlant = Instantiate(_flowerPrefab, transform.position, Quaternion.identity);
+                    _currentPlant = Instantiate(prefabToGrow, transform.position, Quaternion.identity);
                     
                     // Assign the flower as a child of this Plot to keep the Hierarchy structure clean
                     _currentPlant.transform.SetParent(this.transform);
+                    
+                    Debug.Log($"[PlotController] Successfully planted {prefabToGrow.name}");
+
+                    // Consume the seed from Inventory
+                    if (!string.IsNullOrEmpty(seedToPlantId) && EcoGame.Inventory.Application.Managers.InventoryManager.Instance != null)
+                    {
+                        // Fire and forget warning ignoring, or async
+                        _ = EcoGame.Inventory.Application.Managers.InventoryManager.Instance.UseItem(seedToPlantId, 1);
+                    }
                 }
             }
             else

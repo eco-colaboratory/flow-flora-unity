@@ -6,6 +6,12 @@
                 <ui:Label text="MY BAG" name="title" class="title" />
                 <ui:Button name="close-button" class="close-button" text="✕" />
             </ui:VisualElement>
+            <ui:VisualElement name="tabs-container" class="tabs-container">
+                <ui:Button name="tab-all" text="ALL" class="tab-button tab-active" />
+                <ui:Button name="tab-seed" text="SEEDS" class="tab-button" />
+                <ui:Button name="tab-consumable" text="ITEMS" class="tab-button" />
+                <ui:Button name="tab-decor" text="DECOR" class="tab-button" />
+            </ui:VisualElement>
             <ui:VisualElement name="content" class="content">
                 <ui:ScrollView name="item-grid" class="item-grid" />
                 <ui:VisualElement name="details-panel" class="details-panel">
