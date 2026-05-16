@@ -6,6 +6,7 @@ using EcoGame.Garden.Domain.Entities;
 using EcoGame.Garden.Domain.Services;
 using EcoGame.Garden.Infrastructure.Services_MockData;
 using EcoGame.Garden.Application.UseCases;
+using EcoGame.Inventory.Application.Managers;
 
 namespace EcoGame.Garden.Application.Managers
 {
@@ -62,6 +63,30 @@ namespace EcoGame.Garden.Application.Managers
         private async void Start()
         {
             await InitializeGarden();
+            RegisterInventoryHandlers();
+        }
+
+        private void RegisterInventoryHandlers()
+        {
+            if (InventoryManager.Instance == null) return;
+
+            // Register effects for specific items
+            InventoryManager.Instance.RegisterItemEffect("seed_rose", (id) => StartPlantingFlow("rose"));
+            InventoryManager.Instance.RegisterItemEffect("seed_sunflower", (id) => StartPlantingFlow("sunflower"));
+            InventoryManager.Instance.RegisterItemEffect("fert_basic", (id) => ApplyGlobalFertilizer(10));
+            InventoryManager.Instance.RegisterItemEffect("fert_premium", (id) => ApplyGlobalFertilizer(50));
+        }
+
+        private void StartPlantingFlow(string plantType)
+        {
+            Debug.Log($"[GardenManager] UI should now enter Planting Mode for: {plantType}");
+            // In a real implementation, this would update the UI state to allow clicking a plot to plant
+        }
+
+        private void ApplyGlobalFertilizer(int xp)
+        {
+            Debug.Log($"[GardenManager] Applying {xp} XP to all plants (Global Fertilizer Effect)");
+            // Simulated effect
         }
 
         /// <summary>
