@@ -1,18 +1,19 @@
-.overlay {
+﻿.overlay {
     flex-grow: 1;
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.5); 
     align-items: center;
     justify-content: center;
 }
 
 .panel {
-    width: 85%;
-    height: 75%;
-    background-color: #FFF8E7; /* Light warm cream */
-    border-radius: 40px;
-    border-width: 6px;
-    border-color: #8C5A35; /* Dark wood brown */
-    padding: 25px;
+    width: 90%;
+    height: 85%;
+    background-color: #FFFDF7;
+    border-radius: 35px;
+    border-width: 0;
+    border-bottom-width: 8px; 
+    border-color: #D4BBA0; 
+    padding: 30px;
     flex-direction: column;
 }
 
@@ -21,31 +22,38 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    border-bottom-width: 4px;
-    border-bottom-color: #D1B894; /* Light brown */
     padding-bottom: 10px;
 }
 
 .title {
-    font-size: 36px;
+    font-size: 28px;
     -unity-font-style: bold;
-    color: #5E3A21;
+    color: #6B4C3A; 
+    letter-spacing: 1px; 
 }
 
 .close-button {
-    width: 45px;
-    height: 45px;
-    background-color: #E27B58; /* Terracotta orange */
+    width: 36px;
+    height: 36px;
+    background-color: #E86A53; 
     color: white;
-    border-radius: 22px;
-    font-size: 22px;
+    border-radius: 18px;
+    font-size: 16px;
     -unity-font-style: bold;
-    border-width: 4px;
-    border-color: #8C5A35;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: #C04D38;
+    transition: scale 0.1s;
 }
 
 .close-button:hover {
-    background-color: #C16242;
+    background-color: #F07A65;
+    scale: 1.05;
+}
+
+.close-button:active {
+    border-bottom-width: 0;
+    margin-top: 4px; 
 }
 
 .tabs-container {
@@ -54,24 +62,32 @@
 }
 
 .tab-button {
-    background-color: #D1B894;
-    color: #5E3A21;
-    border-radius: 18px;
-    padding: 8px 20px;
-    margin-right: 10px;
-    border-width: 3px;
-    border-color: #8C5A35;
-    font-size: 16px;
+    background-color: #EAE0D3;
+    color: #8C7361;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-right: 6px;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: #D4C6B6;
+    font-size: 12px;
     -unity-font-style: bold;
+    transition: background-color 0.2s, scale 0.1s;
 }
 
 .tab-button:hover {
-    background-color: #C3A67B;
+    background-color: #F3ECE3;
+    scale: 1.02;
 }
 
 .tab-active {
-    background-color: #8C5A35;
-    color: #FFF8E7;
+    background-color: #6B4C3A;
+    color: #FFFDF7;
+    border-color: #4A3326;
+}
+
+.tab-active:hover {
+    background-color: #7D5945;
 }
 
 .content {
@@ -80,116 +96,142 @@
 }
 
 .item-grid {
+    width: 65%;
     flex-grow: 1;
-    background-color: #F2E1C1; /* Bag lining color */
-    border-radius: 20px;
+    flex-shrink: 1;
+    background-color: #F5EEE6;
+    border-radius: 25px;
     padding: 15px;
-    border-width: 4px;
-    border-color: #D1B894;
+    border-width: 2px;
+    border-color: #E3D5C5;
     margin-right: 20px;
-    
+}
+
+.item-grid .unity-scroll-view__vertical-scroller {
+    display: none;
+}
+
+.item-grid .unity-scroll-view__vertical-scroller--hidden {
+    display: none;
+}
+
+.item-grid #unity-content-container {
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
 }
 
 .details-panel {
-    width: 300px;
-    background-color: #F2E1C1;
+    width: 30%;
+    background-color: #F5EEE6;
     border-radius: 25px;
-    padding: 25px;
+    padding: 20px 15px;
     align-items: center;
-    border-width: 4px;
-    border-color: #D1B894;
+    border-width: 2px;
+    border-color: #E3D5C5;
+    justify-content: flex-start;
+    overflow: hidden;
 }
 
 .item-preview {
-    width: 140px;
-    height: 140px;
-    background-color: #FFF8E7;
-    border-radius: 30px;
-    border-width: 5px;
-    border-color: #8C5A35;
-    margin-bottom: 25px;
+    width: 80px;
+    height: 80px;
+    background-color: #FFFDF7;
+    border-radius: 20px;
+    border-width: 3px;
+    border-color: #D4BBA0;
+    margin-bottom: 15px;
     -unity-background-scale-mode: scale-to-fit;
+    flex-shrink: 0;
 }
 
 .item-name {
-    font-size: 28px;
+    font-size: 16px;
     -unity-font-style: bold;
-    color: #5E3A21;
-    margin-bottom: 15px;
-    text-align: center;
+    color: #6B4C3A;
+    margin-bottom: 5px;
+    -unity-text-align: upper-center;
     white-space: normal;
+    flex-shrink: 0;
 }
 
 .item-description {
-    font-size: 16px;
-    color: #5E3A21;
+    font-size: 12px;
+    color: #8C7361;
     white-space: normal;
     -unity-text-align: upper-center;
-    margin-bottom: 25px;
+    margin-bottom: 10px;
     flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .use-button {
-    background-color: #88B04B; 
+    background-color: #72B84E; 
     color: white;
-    font-size: 20px;
+    font-size: 14px;
     -unity-font-style: bold;
-    padding: 12px 40px;
-    border-radius: 20px;
-    border-width: 4px;
-    border-color: #5A7532;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: #4C8230;
     width: 100%;
+    margin-top: auto;
+    flex-shrink: 0;
+    transition: scale 0.1s;
 }
 
 .use-button:hover {
-    background-color: #7A9E43;
-    scale: 1.05;
+    background-color: #82C95D;
+    scale: 1.03;
 }
 
-.primary {
-    /* Kept for C# compatibility if needed */
+.use-button:active {
+    border-bottom-width: 0;
+    translate: 0 4px; 
 }
 
-/* Item Slot Styles */
 .item-slot {
-    width: 90px;
-    height: 90px;
-    background-color: #FFF8E7;
-    border-radius: 20px;
-    margin: 8px;
-    border-width: 4px;
-    border-color: #8C5A35;
+    width: 65px;
+    height: 65px;
+    background-color: #FFFDF7;
+    border-radius: 14px;
+    margin: 6px;
+    border-width: 2px;
+    border-color: #D4BBA0;
     justify-content: center;
     align-items: center;
+    transition: scale 0.1s;
 }
 
 .item-slot:hover {
-    background-color: #FFEDC2;
+    background-color: #FFFAEE;
+    scale: 1.05;
+    border-color: #6B4C3A;
 }
 
 .item-slot--selected {
-    border-color: #E27B58; /* Terracotta highlight */
-    border-width: 5px;
-    background-color: #FFEDC2;
+    border-color: #E86A53;
+    border-width: 4px;
+    background-color: #FFFDF7;
 }
 
 .slot-icon {
-    width: 60px;
-    height: 60px;
+    width: 40px;
+    height: 40px;
     background-color: transparent;
     -unity-background-scale-mode: scale-to-fit;
 }
 
 .slot-quantity {
     position: absolute;
-    bottom: -5px;
-    right: 5px;
-    font-size: 18px;
+    bottom: -2px;
+    right: 3px;
+    font-size: 14px;
     -unity-font-style: bold;
-    color: #5E3A21;
+    color: #FFFDF7;
     -unity-text-outline-width: 2px;
-    -unity-text-outline-color: white;
+    -unity-text-outline-color: #6B4C3A;
 }

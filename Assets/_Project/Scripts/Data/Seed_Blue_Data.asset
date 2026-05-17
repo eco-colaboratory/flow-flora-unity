@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Inventory.Infrastructure.Data.ItemDataSO
   _definition:
     Id: seed_2
-    Name: "H\u1EA1t gi\u1ED1ng m\xE0u t\xEDm"
-    Description: "H\u1EA1t gi\u1ED1ng m\xE0u t\xEDm"
+    Name: "H\u1EA1t gi\u1ED1ng m\xE0u xanh"
+    Description: "H\u1EA1t gi\u1ED1ng m\xE0u xanh"
     Category: 0
     IconKey: 
     MaxStackSize: 99

@@ -319,7 +319,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &459183531
 Transform:
   m_ObjectHideFlags: 0
@@ -489,9 +489,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5608648039035658847, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: plot_3
+      objectReference: {fileID: 0}
     - target: {fileID: 6301554830810399030, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
       propertyPath: m_Name
       value: Plot (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750518455079404059, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: plot_3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -40787,7 +40795,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e903210b33aa7ee4d9b2aab8b598ba31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Garden.Application.Managers.InteractionManager
-  _growIconUiImage: {fileID: 0}
+  _growIconUiImage: {fileID: 488192284}
   _defaultGrowIcon: {fileID: 0}
 --- !u!4 &1079678916
 Transform:
@@ -40852,9 +40860,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5608648039035658847, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: plot_2
+      objectReference: {fileID: 0}
     - target: {fileID: 6301554830810399030, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
       propertyPath: m_Name
       value: Plot (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750518455079404059, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: plot_2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -41102,9 +41118,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5608648039035658847, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: plot_1
+      objectReference: {fileID: 0}
     - target: {fileID: 6301554830810399030, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
       propertyPath: m_Name
       value: Plot (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750518455079404059, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: 'plot_1 '
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -41419,63 +41443,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &920680680817007864
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4811174905813250282, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5319726686481698922, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
-      propertyPath: m_Name
-      value: FlowerDemo_Prefab 02
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
 --- !u!1001 &5701858501246397443
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -41524,9 +41491,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5608648039035658847, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: plot_0
+      objectReference: {fileID: 0}
     - target: {fileID: 6301554830810399030, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
       propertyPath: m_Name
       value: Plot
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750518455079404059, guid: e3651e6a7fbf59244b1eec80a5383b33, type: 3}
+      propertyPath: _plotId
+      value: 'plot_0 '
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -41548,4 +41523,3 @@ SceneRoots:
   - {fileID: 1079678916}
   - {fileID: 701392520}
   - {fileID: 459183531}
-  - {fileID: 920680680817007864}
