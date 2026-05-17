@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03c8f3b89681e5241a5d224d6bf5395a, type: 3}
+  m_Name: Seed_Blue_Data
+  m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Inventory.Infrastructure.Data.ItemDataSO
+  _definition:
+    Id: seed_2
+    Name: "H\u1EA1t gi\u1ED1ng m\xE0u xanh"
+    Description: "H\u1EA1t gi\u1ED1ng m\xE0u xanh"
+    Category: 0
+    IconKey: 
+    MaxStackSize: 99
+    PlantId: 
+    XpBonus: 0
+  _icon: {fileID: 462321591872728015, guid: ee4e6573b94d1764eab27d9496a45429, type: 3}
+  _plantPrefab: {fileID: 5319726686481698922, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}

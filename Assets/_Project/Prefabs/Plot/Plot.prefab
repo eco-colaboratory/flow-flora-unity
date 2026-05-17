@@ -11,7 +11,8 @@ GameObject:
   - component: {fileID: 31430776682560293}
   - component: {fileID: 4386617350623400934}
   - component: {fileID: 5240914551340598949}
-  - component: {fileID: 5757335278544781813}
+  - component: {fileID: 5608648039035658847}
+  - component: {fileID: 6750518455079404059}
   m_Layer: 0
   m_Name: Plot
   m_TagString: Untagged
@@ -139,7 +140,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.7881663, y: 1.8406237}
   m_EdgeRadius: 0
---- !u!114 &5757335278544781813
+--- !u!114 &5608648039035658847
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -151,5 +152,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ecee162e524b7c41b3f59de496b77f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Garden.Application.Controllers.PlotController
-  _plotId: 'plot_0 '
-  _flowerPrefab: {fileID: 1535683936910718356, guid: 688e31ba77fed1e428d395e63c27469f, type: 3}
+  _plotId: 
+--- !u!114 &6750518455079404059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6301554830810399030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c5eeef34b374344d8c7e76650be51c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Garden.Presentation.Views.PlotView
+  _plotId: 
+  _soilRenderer: {fileID: 0}
+  _dryColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  _wetColor: {r: 0.4, g: 0.2, b: 0.1, a: 1}
+  _fallbackPlantPrefab: {fileID: 0}

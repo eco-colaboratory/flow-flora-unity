@@ -6,6 +6,7 @@ using EcoGame.Garden.Domain.Entities;
 using EcoGame.Garden.Domain.Services;
 using EcoGame.Garden.Infrastructure.Services_MockData;
 using EcoGame.Garden.Application.UseCases;
+using EcoGame.Inventory.Application.Managers;
 
 namespace EcoGame.Garden.Application.Managers
 {
@@ -27,6 +28,7 @@ namespace EcoGame.Garden.Application.Managers
         private SyncBatchActionsUseCase _syncBatchActionsUseCase;
 
         private List<PlotState> _currentPlots = new List<PlotState>();
+        public List<PlotState> CurrentPlots => _currentPlots;
         private Dictionary<string, PlantDefinition> _plantMetadata = new Dictionary<string, PlantDefinition>();
 
         [Header("Settings")]
@@ -62,6 +64,54 @@ namespace EcoGame.Garden.Application.Managers
         private async void Start()
         {
             await InitializeGarden();
+            RegisterInventoryHandlers();
+        }
+
+        private void RegisterInventoryHandlers()
+        {
+            if (InventoryManager.Instance == null) return;
+
+            var allItems = InventoryManager.Instance.GetAllItemDatas();
+            
+            foreach (var item in allItems)
+            {
+                if (item == null || item.Definition == null) continue;
+
+                var itemId = item.Definition.Id;
+                var category = item.Definition.Category;
+
+                if (category == EcoGame.Inventory.Domain.Entities.ItemCategory.Seed)
+                {
+                    InventoryManager.Instance.RegisterItemEffect(itemId, (id) => StartPlantingFlow(id));
+                }
+                else if (category == EcoGame.Inventory.Domain.Entities.ItemCategory.Consumable)
+                {
+                    // For now, assume consumables are fertilizers
+                    InventoryManager.Instance.RegisterItemEffect(itemId, (id) => ApplyFertilizerEffect(id));
+                }
+            }
+        }
+
+        private void StartPlantingFlow(string itemId)
+        {
+            if (InteractionManager.Instance != null)
+            {
+                InteractionManager.Instance.SelectSeedToPlant(itemId);
+                Debug.Log($"[GardenManager] Started planting flow for seed: {itemId}");
+            }
+            else
+            {
+                Debug.LogError("[GardenManager] InteractionManager instance not found!");
+            }
+        }
+
+        private void ApplyFertilizerEffect(string itemId)
+        {
+            var metadata = InventoryManager.Instance.GetItemMetadata(itemId);
+            int xp = metadata != null ? metadata.XpBonus : 10;
+
+            Debug.Log($"[GardenManager] Applying {xp} XP effect for: {itemId}");
+            // In a real implementation, this could apply XP to the current selected plant
         }
 
         /// <summary>
@@ -132,6 +182,11 @@ namespace EcoGame.Garden.Application.Managers
             _currentPlots = updatedPlots;
             OnGardenStateUpdated?.Invoke(_currentPlots);
             Debug.Log("[GardenManager] Local state reconciled with server data.");
+        }
+
+        public PlotState GetPlotState(string plotId)
+        {
+            return _currentPlots.Find(p => p.Id == plotId);
         }
 
         public PlantDefinition GetDefinition(string plantId)

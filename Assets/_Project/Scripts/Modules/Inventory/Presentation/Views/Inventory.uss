@@ -1,0 +1,237 @@
+﻿.overlay {
+    flex-grow: 1;
+    background-color: rgba(0, 0, 0, 0.5); 
+    align-items: center;
+    justify-content: center;
+}
+
+.panel {
+    width: 90%;
+    height: 85%;
+    background-color: #FFFDF7;
+    border-radius: 35px;
+    border-width: 0;
+    border-bottom-width: 8px; 
+    border-color: #D4BBA0; 
+    padding: 30px;
+    flex-direction: column;
+}
+
+.header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+
+.title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #6B4C3A; 
+    letter-spacing: 1px; 
+}
+
+.close-button {
+    width: 36px;
+    height: 36px;
+    background-color: #E86A53; 
+    color: white;
+    border-radius: 18px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: #C04D38;
+    transition: scale 0.1s;
+}
+
+.close-button:hover {
+    background-color: #F07A65;
+    scale: 1.05;
+}
+
+.close-button:active {
+    border-bottom-width: 0;
+    margin-top: 4px; 
+}
+
+.tabs-container {
+    flex-direction: row;
+    margin-bottom: 15px;
+}
+
+.tab-button {
+    background-color: #EAE0D3;
+    color: #8C7361;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-right: 6px;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: #D4C6B6;
+    font-size: 12px;
+    -unity-font-style: bold;
+    transition: background-color 0.2s, scale 0.1s;
+}
+
+.tab-button:hover {
+    background-color: #F3ECE3;
+    scale: 1.02;
+}
+
+.tab-active {
+    background-color: #6B4C3A;
+    color: #FFFDF7;
+    border-color: #4A3326;
+}
+
+.tab-active:hover {
+    background-color: #7D5945;
+}
+
+.content {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.item-grid {
+    width: 65%;
+    flex-grow: 1;
+    flex-shrink: 1;
+    background-color: #F5EEE6;
+    border-radius: 25px;
+    padding: 15px;
+    border-width: 2px;
+    border-color: #E3D5C5;
+    margin-right: 20px;
+}
+
+.item-grid .unity-scroll-view__vertical-scroller {
+    display: none;
+}
+
+.item-grid .unity-scroll-view__vertical-scroller--hidden {
+    display: none;
+}
+
+.item-grid #unity-content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+}
+
+.details-panel {
+    width: 30%;
+    background-color: #F5EEE6;
+    border-radius: 25px;
+    padding: 20px 15px;
+    align-items: center;
+    border-width: 2px;
+    border-color: #E3D5C5;
+    justify-content: flex-start;
+    overflow: hidden;
+}
+
+.item-preview {
+    width: 80px;
+    height: 80px;
+    background-color: #FFFDF7;
+    border-radius: 20px;
+    border-width: 3px;
+    border-color: #D4BBA0;
+    margin-bottom: 15px;
+    -unity-background-scale-mode: scale-to-fit;
+    flex-shrink: 0;
+}
+
+.item-name {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #6B4C3A;
+    margin-bottom: 5px;
+    -unity-text-align: upper-center;
+    white-space: normal;
+    flex-shrink: 0;
+}
+
+.item-description {
+    font-size: 12px;
+    color: #8C7361;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    margin-bottom: 10px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.use-button {
+    background-color: #72B84E; 
+    color: white;
+    font-size: 14px;
+    -unity-font-style: bold;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: #4C8230;
+    width: 100%;
+    margin-top: auto;
+    flex-shrink: 0;
+    transition: scale 0.1s;
+}
+
+.use-button:hover {
+    background-color: #82C95D;
+    scale: 1.03;
+}
+
+.use-button:active {
+    border-bottom-width: 0;
+    translate: 0 4px; 
+}
+
+.item-slot {
+    width: 65px;
+    height: 65px;
+    background-color: #FFFDF7;
+    border-radius: 14px;
+    margin: 6px;
+    border-width: 2px;
+    border-color: #D4BBA0;
+    justify-content: center;
+    align-items: center;
+    transition: scale 0.1s;
+}
+
+.item-slot:hover {
+    background-color: #FFFAEE;
+    scale: 1.05;
+    border-color: #6B4C3A;
+}
+
+.item-slot--selected {
+    border-color: #E86A53;
+    border-width: 4px;
+    background-color: #FFFDF7;
+}
+
+.slot-icon {
+    width: 40px;
+    height: 40px;
+    background-color: transparent;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.slot-quantity {
+    position: absolute;
+    bottom: -2px;
+    right: 3px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #FFFDF7;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: #6B4C3A;
+}
