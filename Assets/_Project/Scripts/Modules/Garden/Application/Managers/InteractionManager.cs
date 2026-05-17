@@ -44,21 +44,7 @@ namespace EcoGame.Garden.Application.Managers
             }
         }
 
-        /// <summary>
-        /// Called when the user selects the planting tool (e.g., clicks the Grow_Icon).
-        /// </summary>
-        public void SelectPlantingTool()
-        {
-            if (CurrentMode == InteractionMode.Planting)
-            {
-                ResetMode();
-            }
-            else
-            {
-                CurrentMode = InteractionMode.Planting;
-                Debug.Log("[InteractionManager] Mode set to: Planting. Please click on a plot.");
-            }
-        }
+
 
         /// <summary>
         /// Called when a seed is "Used" from the Inventory bag.

@@ -34,29 +34,70 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
 
         public async Task<List<PlotState>> GetGardenStateAsync(string userId)
         {
-            await Task.Delay(500); // Simulate network latency
+            await Task.Delay(50); // Reduced from 500ms for fast local dev testing
             Debug.Log($"[MockGardenService] Fetched garden state for user: {userId}");
             return _mockPlots;
         }
 
         public async Task<bool> SavePlotStateAsync(string userId, PlotState plot)
         {
-            await Task.Delay(100);
+            await Task.Delay(10); // Reduced from 100ms
             Debug.Log($"[MockGardenService] Saved state for plot: {plot.Id} for user: {userId}");
             return true;
         }
 
         public async Task<List<PlotState>> SyncBatchActionsAsync(string userId, List<CareAction> actions)
         {
-            await Task.Delay(800);
+            await Task.Delay(50); // Reduced from 800ms to make planting near-instant!
             Debug.Log($"[MockGardenService] Synchronized {actions.Count} care actions for user: {userId}");
-            // In a real scenario, the server would return the updated plot states based on logic
+            
+            foreach (var action in actions)
+            {
+                var plot = _mockPlots.Find(p => p.Id == action.PlotId);
+                if (plot == null) continue;
+
+                if (action.ActionType.StartsWith("PLANT:"))
+                {
+                    string seedId = action.ActionType.Substring("PLANT:".Length);
+                    if (!plot.IsOccupied)
+                    {
+                        // In mock service, we plant the flower.
+                        // We map seed_1 -> sunflower_01, seed_2 -> rose_01 (as mock plant IDs)
+                        string plantId = seedId == "seed_2" ? "rose_01" : "sunflower_01";
+                        plot.Plant(plantId);
+                        Debug.Log($"[MockGardenService] Successfully simulated PLANT of seed '{seedId}' as plant '{plantId}' on plot '{plot.Id}'");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[MockGardenService] Refused PLANT on plot '{plot.Id}' because it is already occupied!");
+                    }
+                }
+                else if (action.ActionType == "WATER")
+                {
+                    if (plot.IsOccupied && plot.CurrentPlant != null)
+                    {
+                        plot.CurrentPlant.LastWateredAt = DateTime.Now;
+                        plot.CurrentPlant.CurrentXp += 20;
+                        Debug.Log($"[MockGardenService] Successfully simulated WATER on plot '{plot.Id}'");
+                    }
+                }
+                else if (action.ActionType == "FERTILIZE")
+                {
+                    if (plot.IsOccupied && plot.CurrentPlant != null)
+                    {
+                        plot.CurrentPlant.LastFertilizedAt = DateTime.Now;
+                        plot.CurrentPlant.CurrentXp += 50;
+                        Debug.Log($"[MockGardenService] Successfully simulated FERTILIZE on plot '{plot.Id}'");
+                    }
+                }
+            }
+            
             return _mockPlots;
         }
 
         public async Task<List<PlantDefinition>> GetPlantDefinitionsAsync()
         {
-            await Task.Delay(300);
+            await Task.Delay(30); // Reduced from 300ms
             Debug.Log("[MockGardenService] Fetched plant definitions.");
             return new List<PlantDefinition>
             {

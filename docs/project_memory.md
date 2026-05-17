@@ -28,13 +28,13 @@ Current State: Active Development
 * **Current State:** Successfully loaded and displays mock seeds (`seed_1` and `seed_2`). Ready for full integration with planting interaction.
 
 ### B. Garden System (Hệ thống Vườn)
-* **Status:** Core Implementation Completed.
+* **Status:** Dynamic Data-Driven Implementation Completed.
 * **Key Files:**
   * Domain: [PlotState.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Domain/Entities/PlotState.cs), [PlantState.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Domain/Entities/PlantState.cs), [PlantDefinition.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Domain/Entities/PlantDefinition.cs), [CareAction.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Domain/Entities/CareAction.cs), [IGardenService.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Domain/Services/IGardenService.cs)
   * Application: [GardenManager.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Application/Managers/GardenManager.cs), [InteractionManager.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Application/Managers/InteractionManager.cs), [PlotController.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Application/Controllers/PlotController.cs)
-  * Infrastructure: [MockGardenService.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Infrastructure/Services_MockData/MockGardenService.cs) (pre-plants a flower at index 0).
-  * Presentation: [PlotView.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Presentation/Views/PlotView.cs), [PlantView.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Presentation/Views/PlantView.cs)
-* **Current State:** Supports click-to-plant using the current selected seed from `InteractionManager`. Communicates with inventory to deduct used seeds.
+  * Infrastructure: [MockGardenService.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Infrastructure/Services_MockData/MockGardenService.cs) (Validates and simulates authoritative server actions for planting, watering, and fertilizing).
+  * Presentation: [PlotView.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Presentation/Views/PlotView.cs), [GardenPresenter.cs](file:///d:/DOCUMENTFPT/SEMESTER_8/EXE2/flow-flora-unity/Assets/_Project/Scripts/Modules/Garden/Presentation/Presenters/GardenPresenter.cs)
+* **Current State:** 100% data-driven and server-authoritative. The client requests actions (`PLANT:seedId`), the mock service verifies and updates state, `PlotView.Refresh` dynamically spawns/clears visual prefab instances based on synchronized plot state, and `GardenPresenter` handles post-sync inventory deduction to prevent desynchronization.
 
 ### C. Player Movement (Di chuyển người chơi)
 * **Status:** Pending / In Progress. (SUBFOLDER `docs/playerMovement` exists with planning files).
@@ -46,6 +46,7 @@ Current State: Active Development
 * **Input System:** Unity **New Input System** (`UnityEngine.InputSystem`) for modern input handling. Legacy `UnityEngine.Input` is strictly forbidden.
 * **Component Caching:** Perform all `GetComponent` operations inside `Awake` or `Start` and cache variables. Never query in `Update`.
 * **String Tag Comparison:** Always use `CompareTag()` instead of direct equality `tag ==`.
+* **No Fallback/Mock Code in Production:** Absolutely do NOT write hardcoded fallback or mock code in production C# classes to resolve or hide missing Unity Editor configuration (e.g., fallback item IDs or prefabs inside scripts). If configuration is missing, throw exceptions or log explicit errors, and guide the user on how to configure it in Unity.
 * **Comments & Language Policies:**
   * Script documentation and comments must be written in **English**.
   * Feature planning guidelines (`docs/{feature_name}/implementation_guide.md`) must be written in both English and **Vietnamese** for clear collaboration with the developer.

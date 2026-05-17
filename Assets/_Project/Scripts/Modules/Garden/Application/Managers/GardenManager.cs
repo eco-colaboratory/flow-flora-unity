@@ -28,6 +28,7 @@ namespace EcoGame.Garden.Application.Managers
         private SyncBatchActionsUseCase _syncBatchActionsUseCase;
 
         private List<PlotState> _currentPlots = new List<PlotState>();
+        public List<PlotState> CurrentPlots => _currentPlots;
         private Dictionary<string, PlantDefinition> _plantMetadata = new Dictionary<string, PlantDefinition>();
 
         [Header("Settings")]
@@ -181,6 +182,11 @@ namespace EcoGame.Garden.Application.Managers
             _currentPlots = updatedPlots;
             OnGardenStateUpdated?.Invoke(_currentPlots);
             Debug.Log("[GardenManager] Local state reconciled with server data.");
+        }
+
+        public PlotState GetPlotState(string plotId)
+        {
+            return _currentPlots.Find(p => p.Id == plotId);
         }
 
         public PlantDefinition GetDefinition(string plantId)
