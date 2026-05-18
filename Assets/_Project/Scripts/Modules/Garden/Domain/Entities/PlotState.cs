@@ -12,6 +12,7 @@ namespace EcoGame.Garden.Domain.Entities
         public string Id;                // Unique ID of the plot
         public int PlotIndex;            // Grid index position
         public bool IsOccupied;          // Whether the plot currently has a plant
+        public bool IsPendingSync;       // Whether a sync action is in progress
         public PlantState CurrentPlant;  // The plant instance (Null if IsOccupied is false)
 
         public PlotState(string id, int index)
@@ -19,6 +20,7 @@ namespace EcoGame.Garden.Domain.Entities
             Id = id;
             PlotIndex = index;
             IsOccupied = false;
+            IsPendingSync = false;
             CurrentPlant = null;
         }
 

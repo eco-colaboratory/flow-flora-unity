@@ -145,6 +145,69 @@ namespace EcoGame.Garden.Application.Managers
         }
 
         /// <summary>
+        /// Performs Client-Side Prediction for planting a seed.
+        /// </summary>
+        public async void OptimisticPlant(string plotId, string seedId)
+        {
+            var plot = GetPlotState(plotId);
+            if (plot == null || plot.IsOccupied || plot.IsPendingSync)
+            {
+                Debug.LogWarning($"[GardenManager] Cannot plant on plot {plotId}. Either occupied or pending sync.");
+                return;
+            }
+
+            Debug.Log($"[GardenManager] Optimistic plant: {seedId} on plot {plotId}");
+
+            // 1. LOCAL PREDICTION (Optimistic)
+            plot.IsPendingSync = true;
+            plot.Plant(seedId);
+            
+            // Deduct from inventory instantly
+            if (InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.LocalRemoveItem(seedId, 1);
+            }
+            
+            // Trigger UI update
+            OnGardenStateUpdated?.Invoke(_currentPlots);
+
+            // 2. BACKGROUND SYNC
+            try
+            {
+                var action = new CareAction(plotId, "PLANT", seedId);
+                var request = new SyncBatchActionsRequest 
+                { 
+                    UserId = _currentUserId, 
+                    Actions = new List<CareAction> { action } 
+                };
+
+                var updatedPlots = await _syncBatchActionsUseCase.ExecuteAsync(request);
+                
+                // 3. SUCCESS RECONCILIATION
+                plot.IsPendingSync = false;
+                UpdateLocalState(updatedPlots);
+                OnActionSynced?.Invoke(plotId, "PLANT");
+                Debug.Log($"[GardenManager] Plant sync successful for plot {plotId}");
+            }
+            catch (Exception ex)
+            {
+                // 3. FAILURE ROLLBACK
+                Debug.LogError($"[GardenManager] Plant sync failed: {ex.Message}. Rolling back.");
+                
+                plot.Clear();
+                plot.IsPendingSync = false;
+                
+                // Refund the seed
+                if (InventoryManager.Instance != null)
+                {
+                    InventoryManager.Instance.LocalAddItem(seedId, 1);
+                }
+                
+                OnGardenStateUpdated?.Invoke(_currentPlots);
+            }
+        }
+
+        /// <summary>
         /// Handles a batch of care actions from the UI.
         /// </summary>
         public async void SyncActions(List<CareAction> actions)

@@ -56,9 +56,9 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
                 var plot = _mockPlots.Find(p => p.Id == action.PlotId);
                 if (plot == null) continue;
 
-                if (action.ActionType.StartsWith("PLANT:"))
+                if (action.ActionType == "PLANT")
                 {
-                    string seedId = action.ActionType.Substring("PLANT:".Length);
+                    string seedId = action.ItemId;
                     if (!plot.IsOccupied)
                     {
                         // In mock service, we plant the flower.

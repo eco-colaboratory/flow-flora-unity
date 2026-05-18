@@ -79,12 +79,9 @@ namespace EcoGame.Garden.Application.Controllers
                         return;
                     }
 
-                    // 3. Create the care action for planting, passing the dynamic seedToPlantId in the ActionType so the server knows what is planted
-                    var plantAction = new CareAction(_plotId, "PLANT:" + seedToPlantId);
-
-                    // 4. Send action to GardenManager - client does not instantiate or consume locally. It waits for the server response!
-                    GardenManager.Instance.SyncActions(new List<CareAction> { plantAction });
-                    Debug.Log($"[PlotController] Sent planting request for seed '{seedToPlantId}' on plot '{_plotId}' to server.");
+                    // 3. Perform Optimistic Planting locally and send to server
+                    GardenManager.Instance.OptimisticPlant(_plotId, seedToPlantId);
+                    Debug.Log($"[PlotController] Performed optimistic planting for seed '{seedToPlantId}' on plot '{_plotId}'.");
 
                     // If we just used the last seed, reset the planting tool/mode
                     if (ownedQuantity <= 1)
