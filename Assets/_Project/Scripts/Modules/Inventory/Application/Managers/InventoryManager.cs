@@ -125,6 +125,38 @@ namespace EcoGame.Inventory.Application.Managers
             _useItemUseCase.RegisterEffect(itemId, effect);
         }
 
+        /// <summary>
+        /// Removes an item locally for Optimistic UI prediction.
+        /// </summary>
+        public void LocalRemoveItem(string itemId, int quantity = 1)
+        {
+            var item = _currentInventory.Find(i => i.ItemId == itemId);
+            if (item != null)
+            {
+                item.Quantity -= quantity;
+                if (item.Quantity < 0) item.Quantity = 0;
+                OnInventoryUpdated?.Invoke(_currentInventory);
+                OnItemUsed?.Invoke(itemId, item.Quantity);
+            }
+        }
+
+        /// <summary>
+        /// Adds an item locally. Used for Rollback if server sync fails.
+        /// </summary>
+        public void LocalAddItem(string itemId, int quantity = 1)
+        {
+            var item = _currentInventory.Find(i => i.ItemId == itemId);
+            if (item != null)
+            {
+                item.Quantity += quantity;
+            }
+            else
+            {
+                _currentInventory.Add(new InventoryItem(itemId, quantity));
+            }
+            OnInventoryUpdated?.Invoke(_currentInventory);
+        }
+
         public List<InventoryItem> GetCurrentInventory() => new List<InventoryItem>(_currentInventory);
         
         public EcoGame.Inventory.Infrastructure.Data.ItemDataSO GetItemData(string itemId)
