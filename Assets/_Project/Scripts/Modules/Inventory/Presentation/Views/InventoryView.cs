@@ -4,19 +4,20 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EcoGame.Inventory.Domain.Entities;
 using EcoGame.Inventory.Application.Managers;
+using EcoGame.Inventory.Infrastructure.Data;
 
 namespace EcoGame.Inventory.Presentation.Views
 {
     /// <summary>
-    /// UI Toolkit Controller for the Inventory screen.
-    /// Handles visual element querying and direct UI interactions.
+    /// UI Toolkit controller for the Inventory screen.
+    /// Renders the UserInventory and emits selection / use events keyed by InventoryItem.Id.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class InventoryView : MonoBehaviour
     {
         public event Action OnCloseClicked;
-        public event Action<string> OnItemSelected;
-        public event Action<string> OnUseClicked;
+        public event Action<string> OnItemSelected;  // inventoryItemId
+        public event Action<string> OnUseClicked;    // inventoryItemId
 
         private VisualElement _root;
         private ScrollView _itemGrid;
@@ -26,24 +27,20 @@ namespace EcoGame.Inventory.Presentation.Views
         private Button _useButton;
         private Button _closeButton;
 
-        // Tabs
         private Button _tabAll;
         private Button _tabSeed;
         private Button _tabConsumable;
         private Button _tabDecor;
 
-        private string _selectedItemId;
-        private ItemCategory? _currentFilter = null; // null means 'All'
+        private string _selectedInventoryItemId;
+        private ItemCategory? _currentFilter;
 
-        // Cache for filtering
-        private List<InventoryItem> _cachedItems = new List<InventoryItem>();
-        private Func<string, ItemDefinition> _getMetadataCache;
+        private UserInventory _cachedInventory;
 
         private void OnEnable()
         {
             _root = GetComponent<UIDocument>().rootVisualElement;
 
-            // Query elements
             _itemGrid = _root.Q<ScrollView>("item-grid");
             _itemNameLabel = _root.Q<Label>("item-name");
             _itemDescriptionLabel = _root.Q<Label>("item-description");
@@ -56,32 +53,30 @@ namespace EcoGame.Inventory.Presentation.Views
             _tabConsumable = _root.Q<Button>("tab-consumable");
             _tabDecor = _root.Q<Button>("tab-decor");
 
-            // Bind events
-            _closeButton.clicked += () => OnCloseClicked?.Invoke();
-            _useButton.clicked += () => {
-                if (!string.IsNullOrEmpty(_selectedItemId))
-                    OnUseClicked?.Invoke(_selectedItemId);
-            };
+            if (_closeButton != null) _closeButton.clicked += () => OnCloseClicked?.Invoke();
+            if (_useButton != null)
+                _useButton.clicked += () =>
+                {
+                    if (!string.IsNullOrEmpty(_selectedInventoryItemId))
+                        OnUseClicked?.Invoke(_selectedInventoryItemId);
+                };
 
-            // Bind tab events
-            _tabAll?.RegisterCallback<ClickEvent>(evt => SelectTab(null, _tabAll));
-            _tabSeed?.RegisterCallback<ClickEvent>(evt => SelectTab(ItemCategory.Seed, _tabSeed));
-            _tabConsumable?.RegisterCallback<ClickEvent>(evt => SelectTab(ItemCategory.Consumable, _tabConsumable));
-            _tabDecor?.RegisterCallback<ClickEvent>(evt => SelectTab(ItemCategory.Decor, _tabDecor));
+            _tabAll?.RegisterCallback<ClickEvent>(_ => SelectTab(null, _tabAll));
+            _tabSeed?.RegisterCallback<ClickEvent>(_ => SelectTab(ItemCategory.Seed, _tabSeed));
+            _tabConsumable?.RegisterCallback<ClickEvent>(_ => SelectTab(ItemCategory.Consumable, _tabConsumable));
+            _tabDecor?.RegisterCallback<ClickEvent>(_ => SelectTab(ItemCategory.Decor, _tabDecor));
         }
 
         private void SelectTab(ItemCategory? category, Button selectedTab)
         {
             _currentFilter = category;
 
-            // Update UI class
             _tabAll?.RemoveFromClassList("tab-active");
             _tabSeed?.RemoveFromClassList("tab-active");
             _tabConsumable?.RemoveFromClassList("tab-active");
             _tabDecor?.RemoveFromClassList("tab-active");
             selectedTab?.AddToClassList("tab-active");
 
-            // Re-render
             ApplyFilterAndRender();
         }
 
@@ -90,106 +85,83 @@ namespace EcoGame.Inventory.Presentation.Views
             _root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        /// <summary>
-        /// Populates the grid with items.
-        /// </summary>
-        public void RenderInventory(List<InventoryItem> items, Func<string, ItemDefinition> getMetadata)
+        public void RenderInventory(UserInventory inventory)
         {
-            _cachedItems = items;
-            _getMetadataCache = getMetadata;
+            _cachedInventory = inventory;
             ApplyFilterAndRender();
         }
 
         private void ApplyFilterAndRender()
         {
             _itemGrid.Clear();
-            if (_cachedItems == null || _getMetadataCache == null) return;
+            if (_cachedInventory == null || _cachedInventory.Items == null) return;
 
-            foreach (var item in _cachedItems)
+            foreach (var entry in _cachedInventory.Items)
             {
-                var metadata = _getMetadataCache(item.ItemId);
-                
-                // If filter is active and doesn't match the category, skip
-                if (metadata != null && _currentFilter.HasValue && metadata.Category != _currentFilter.Value)
-                {
-                    continue;
-                }
-
-                var slot = CreateItemSlot(item, metadata);
-                _itemGrid.Add(slot);
+                if (_currentFilter.HasValue && entry.Category != _currentFilter.Value) continue;
+                _itemGrid.Add(CreateItemSlot(entry));
             }
         }
 
-        private VisualElement CreateItemSlot(InventoryItem item, ItemDefinition metadata)
+        private VisualElement CreateItemSlot(InventoryItem entry)
         {
             var slot = new VisualElement();
             slot.AddToClassList("item-slot");
-            
-            if (item.ItemId == _selectedItemId)
+
+            if (entry.Id == _selectedInventoryItemId)
                 slot.AddToClassList("item-slot--selected");
 
             var icon = new VisualElement();
             icon.AddToClassList("slot-icon");
-            
-            // Look up the full ItemData from the Manager to get the Sprite
+
+            ItemDataSO data = null;
             if (InventoryManager.Instance != null)
             {
-                var fullData = InventoryManager.Instance.GetItemData(item.ItemId);
-                if (fullData != null && fullData.Icon != null)
-                {
-                    icon.style.backgroundImage = new StyleBackground(fullData.Icon);
-                }
+                data = InventoryManager.Instance.GetItemData(entry.GetReferenceId());
+                if (data != null && data.Icon != null)
+                    icon.style.backgroundImage = new StyleBackground(data.Icon);
             }
 
             slot.Add(icon);
 
-            var qty = new Label(item.Quantity.ToString());
+            var qty = new Label(entry.Quantity.ToString());
             qty.AddToClassList("slot-quantity");
             slot.Add(qty);
 
-            slot.RegisterCallback<ClickEvent>(evt => {
-                SelectSlot(slot, item.ItemId);
-                OnItemSelected?.Invoke(item.ItemId);
+            slot.RegisterCallback<ClickEvent>(_ =>
+            {
+                SelectSlot(slot, entry.Id);
+                OnItemSelected?.Invoke(entry.Id);
             });
 
             return slot;
         }
 
-        private void SelectSlot(VisualElement slot, string itemId)
+        private void SelectSlot(VisualElement slot, string inventoryItemId)
         {
-            _selectedItemId = itemId;
-            
-            // Unselect others
+            _selectedInventoryItemId = inventoryItemId;
             _itemGrid.Query(className: "item-slot").ForEach(s => s.RemoveFromClassList("item-slot--selected"));
             slot.AddToClassList("item-slot--selected");
         }
 
-        public void UpdateDetails(ItemDefinition metadata)
+        public void UpdateDetails(ItemDataSO data)
         {
-            if (metadata == null)
+            if (data == null)
             {
                 _itemNameLabel.text = "Unknown Item";
                 _itemDescriptionLabel.text = "No data found for this item.";
+                _useButton?.SetEnabled(false);
+                if (_itemPreview != null) _itemPreview.style.backgroundImage = null;
                 return;
             }
 
-            _itemNameLabel.text = metadata.Name;
-            _itemDescriptionLabel.text = metadata.Description;
-            _useButton.SetEnabled(metadata.IsConsumable);
+            _itemNameLabel.text = data.DisplayName;
+            _itemDescriptionLabel.text = data.Description;
+            // Both seeds (equip) and consumables (consume) use the Use button.
+            _useButton?.SetEnabled(data.IsSeed || data.IsConsumable);
 
-            // Update preview icon
-            if (InventoryManager.Instance != null && _itemPreview != null)
-            {
-                var fullData = InventoryManager.Instance.GetItemData(metadata.Id);
-                if (fullData != null && fullData.Icon != null)
-                {
-                    _itemPreview.style.backgroundImage = new StyleBackground(fullData.Icon);
-                }
-                else
-                {
-                    _itemPreview.style.backgroundImage = null;
-                }
-            }
+            if (_itemPreview != null)
+                _itemPreview.style.backgroundImage = data.Icon != null ? new StyleBackground(data.Icon) : null;
         }
     }
 }

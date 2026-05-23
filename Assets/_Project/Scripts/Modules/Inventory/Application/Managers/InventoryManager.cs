@@ -6,31 +6,34 @@ using EcoGame.Inventory.Domain.Entities;
 using EcoGame.Inventory.Domain.Interfaces;
 using EcoGame.Inventory.Infrastructure.Services;
 using EcoGame.Inventory.Application.UseCases;
+using EcoGame.Inventory.Infrastructure.Data;
 
 namespace EcoGame.Inventory.Application.Managers
 {
     /// <summary>
     /// Orchestrator for the Inventory module.
-    /// Manages the player's bag state and coordinates with Use Cases and Services.
+    /// Holds the player's UserInventory (server snapshot) and coordinates Use Cases.
     /// </summary>
     public class InventoryManager : MonoBehaviour
     {
         public static InventoryManager Instance { get; private set; }
 
-        // Events for UI notification
-        public event Action<List<InventoryItem>> OnInventoryUpdated;
-        public event Action<string, int> OnItemUsed; // ItemId, RemainingQuantity
+        public event Action<UserInventory> OnInventoryUpdated;
+        public event Action<string, int> OnItemUsed; // referenceId, remainingQuantity
 
         private IInventoryService _inventoryService;
         private UseItemUseCase _useItemUseCase;
-
-        private List<InventoryItem> _currentInventory = new List<InventoryItem>();
+        private UserInventory _currentInventory;
 
         [Header("Data Catalog")]
-        [SerializeField] private EcoGame.Inventory.Infrastructure.Data.ItemCatalogSO _itemCatalog;
+        [SerializeField] private ItemCatalogSO _itemCatalog;
 
         [Header("Settings")]
         [SerializeField] private bool _useMockData = true;
+        [SerializeField] private string _currentUserId = "user_default";
+
+        public UserInventory CurrentInventory => _currentInventory;
+        public string CurrentUserId => _currentUserId;
 
         private void Awake()
         {
@@ -50,16 +53,7 @@ namespace EcoGame.Inventory.Application.Managers
 
         private void SetupDependencies()
         {
-            if (_useMockData)
-            {
-                _inventoryService = new MockInventoryService();
-            }
-            else
-            {
-                // _inventoryService = new APIInventoryService();
-                _inventoryService = new MockInventoryService();
-            }
-
+            _inventoryService = _useMockData ? new MockInventoryService() : new MockInventoryService();
             _useItemUseCase = new UseItemUseCase(_inventoryService);
         }
 
@@ -67,124 +61,113 @@ namespace EcoGame.Inventory.Application.Managers
         {
             if (_itemCatalog != null)
             {
-                Debug.Log($"[InventoryManager] Catalog loaded with {_itemCatalog.AllItems.Count} items.");
+                Debug.Log($"[InventoryManager] Catalog loaded with {_itemCatalog.AllItems.Count} entries.");
             }
             else
             {
-                Debug.LogError("[InventoryManager] Item Catalog is MISSING! Please assign it in the Inspector.");
+                Debug.LogError("[InventoryManager] Item Catalog is MISSING! Assign 'MainCatalog' in the Inspector.");
             }
-            
+
             await RefreshInventory();
         }
 
-        /// <summary>
-        /// Fetches the latest inventory state from the service.
-        /// </summary>
         public async Task RefreshInventory()
         {
-            Debug.Log("[InventoryManager] Refreshing inventory...");
             try
             {
-                _currentInventory = await _inventoryService.GetInventoryAsync();
+                _currentInventory = await _inventoryService.GetInventoryAsync(_currentUserId);
                 OnInventoryUpdated?.Invoke(_currentInventory);
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[InventoryManager] Failed to refresh inventory: {ex.Message}");
+                Debug.LogError($"[InventoryManager] RefreshInventory failed: {ex.Message}");
             }
         }
 
         /// <summary>
-        /// Attempts to use an item from the bag.
+        /// Consumes the given inventory entry. Decrements the server-side stack and
+        /// triggers any effect registered against the entry's reference ID.
         /// </summary>
-        public async Task<bool> UseItem(string itemId, int quantity = 1)
+        public async Task<bool> UseItem(string inventoryItemId, int quantity = 1)
         {
-            Debug.Log($"[InventoryManager] Attempting to use item: {itemId}");
-            
-            bool success = await _useItemUseCase.ExecuteAsync(itemId, quantity);
-            
-            if (success)
+            var entry = FindEntry(inventoryItemId);
+            if (entry == null)
             {
-                // Update local state prediction or wait for full refresh
-                // For now, let's just refresh to ensure sync
+                Debug.LogWarning($"[InventoryManager] UseItem: no entry found with id '{inventoryItemId}'.");
+                return false;
+            }
+
+            string referenceId = entry.GetReferenceId();
+            bool ok = await _useItemUseCase.ExecuteAsync(_currentUserId, inventoryItemId, referenceId, quantity);
+
+            if (ok)
+            {
                 await RefreshInventory();
-                
-                var remaining = _currentInventory.Find(i => i.ItemId == itemId)?.Quantity ?? 0;
-                OnItemUsed?.Invoke(itemId, remaining);
+                var remaining = FindEntry(inventoryItemId)?.Quantity ?? 0;
+                OnItemUsed?.Invoke(referenceId, remaining);
             }
-            
-            return success;
+            return ok;
         }
 
-        /// <summary>
-        /// Registers a callback for when a specific item is used.
-        /// Useful for cross-module integration (e.g., Garden module).
-        /// </summary>
-        public void RegisterItemEffect(string itemId, Action<string> effect)
-        {
-            _useItemUseCase.RegisterEffect(itemId, effect);
-        }
+        public void RegisterItemEffect(string referenceId, Action<string> effect)
+            => _useItemUseCase.RegisterEffect(referenceId, effect);
 
         /// <summary>
-        /// Removes an item locally for Optimistic UI prediction.
+        /// Optimistic local deduction. `inventoryItemId` is the per-user entry id.
         /// </summary>
-        public void LocalRemoveItem(string itemId, int quantity = 1)
+        public void LocalRemoveItem(string inventoryItemId, int quantity = 1)
         {
-            var item = _currentInventory.Find(i => i.ItemId == itemId);
-            if (item != null)
-            {
-                item.Quantity -= quantity;
-                if (item.Quantity < 0) item.Quantity = 0;
-                OnInventoryUpdated?.Invoke(_currentInventory);
-                OnItemUsed?.Invoke(itemId, item.Quantity);
-            }
-        }
+            var entry = FindEntry(inventoryItemId);
+            if (entry == null) return;
 
-        /// <summary>
-        /// Adds an item locally. Used for Rollback if server sync fails.
-        /// </summary>
-        public void LocalAddItem(string itemId, int quantity = 1)
-        {
-            var item = _currentInventory.Find(i => i.ItemId == itemId);
-            if (item != null)
-            {
-                item.Quantity += quantity;
-            }
-            else
-            {
-                _currentInventory.Add(new InventoryItem(itemId, quantity));
-            }
+            entry.Quantity -= quantity;
+            if (entry.Quantity < 0) entry.Quantity = 0;
             OnInventoryUpdated?.Invoke(_currentInventory);
+            OnItemUsed?.Invoke(entry.GetReferenceId(), entry.Quantity);
         }
 
-        public List<InventoryItem> GetCurrentInventory() => new List<InventoryItem>(_currentInventory);
-        
-        public EcoGame.Inventory.Infrastructure.Data.ItemDataSO GetItemData(string itemId)
+        /// <summary>
+        /// Rollback helper. Adds quantity back to an existing entry by id.
+        /// </summary>
+        public void LocalAddItem(string inventoryItemId, int quantity = 1)
         {
-            if (_itemCatalog != null)
+            var entry = FindEntry(inventoryItemId);
+            if (entry != null)
             {
-                var data = _itemCatalog.GetItemByID(itemId);
-                if (data == null)
-                {
-                    Debug.LogWarning($"[InventoryManager] Item ID '{itemId}' not found in Item Catalog! Please add it to the AllItems list in the Catalog asset.");
-                }
-                return data;
+                entry.Quantity += quantity;
+                OnInventoryUpdated?.Invoke(_currentInventory);
             }
-            Debug.LogError("[InventoryManager] Item Catalog is not assigned in the Inspector!");
-            return null;
         }
 
-        public List<EcoGame.Inventory.Infrastructure.Data.ItemDataSO> GetAllItemDatas()
+        private InventoryItem FindEntry(string inventoryItemId)
         {
-            if (_itemCatalog != null)
-                return _itemCatalog.AllItems;
-            return new List<EcoGame.Inventory.Infrastructure.Data.ItemDataSO>();
+            if (_currentInventory == null) return null;
+            return _currentInventory.Items.Find(i => i.Id == inventoryItemId);
         }
 
-        public ItemDefinition GetItemMetadata(string itemId)
+        public InventoryItem FindEntryByReferenceId(string referenceId)
         {
-            var data = GetItemData(itemId);
-            return data != null ? data.Definition : null;
+            if (_currentInventory == null || string.IsNullOrEmpty(referenceId)) return null;
+            return _currentInventory.Items.Find(i => i.GetReferenceId() == referenceId);
         }
+
+        public ItemDataSO GetItemData(string referenceId)
+        {
+            if (_itemCatalog == null)
+            {
+                Debug.LogError("[InventoryManager] Item Catalog is not assigned in the Inspector!");
+                return null;
+            }
+
+            var data = _itemCatalog.GetItemByID(referenceId);
+            if (data == null)
+            {
+                Debug.LogWarning($"[InventoryManager] Reference ID '{referenceId}' not found in catalog. Add it to MainCatalog.AllItems.");
+            }
+            return data;
+        }
+
+        public List<ItemDataSO> GetAllItemDatas()
+            => _itemCatalog != null ? _itemCatalog.AllItems : new List<ItemDataSO>();
     }
 }

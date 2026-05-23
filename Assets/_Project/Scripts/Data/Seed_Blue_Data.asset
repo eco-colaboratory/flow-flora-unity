@@ -12,14 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03c8f3b89681e5241a5d224d6bf5395a, type: 3}
   m_Name: Seed_Blue_Data
   m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Inventory.Infrastructure.Data.ItemDataSO
-  _definition:
-    Id: seed_2
-    Name: "H\u1EA1t gi\u1ED1ng m\xE0u xanh"
-    Description: "H\u1EA1t gi\u1ED1ng m\xE0u xanh"
-    Category: 0
-    IconKey: 
-    MaxStackSize: 99
-    PlantId: 
-    XpBonus: 0
+  _category: 0
+  _id: flower_rose
+  _displayName: "Hạt giống Hoa Hồng"
+  _description: "Hạt giống hoa hồng. Đặt l\xEAn \xF4 đất
+    để trồng."
+  _price: 80
+  _maxStackSize: 99
   _icon: {fileID: 462321591872728015, guid: ee4e6573b94d1764eab27d9496a45429, type: 3}
   _plantPrefab: {fileID: 5319726686481698922, guid: bca32cfa41efd7a4c8c602e588919f13, type: 3}
+  _synergyId:
+  _receivedExp: 0
+  _cooldownTime: 0
+  _consumableType: 0

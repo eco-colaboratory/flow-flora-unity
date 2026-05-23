@@ -9,101 +9,170 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
 {
     /// <summary>
     /// Mock implementation of IGardenService for development.
-    /// Simulates server-authoritative behavior with local delays.
+    /// Simulates server-authoritative behavior with brief delays.
     /// </summary>
     public class MockGardenService : IGardenService
     {
-        private List<PlotState> _mockPlots;
+        private const string MockGardenId = "garden_default";
+        private readonly List<Plot> _mockPlots = new List<Plot>();
+        private readonly Dictionary<string, FlowerTemplate> _flowerTemplates = new Dictionary<string, FlowerTemplate>();
+        private readonly Dictionary<string, EcoGame.Inventory.Domain.Entities.Item> _consumables = new Dictionary<string, EcoGame.Inventory.Domain.Entities.Item>();
 
         public MockGardenService()
         {
-            // Initialize 9 mock plots (3x3 grid)
-            _mockPlots = new List<PlotState>();
-            for (int i = 0; i < 9; i++)
-            {
-                _mockPlots.Add(new PlotState($"plot_{i}", i));
-            }
-
-            // Pre-plant a flower in the first plot for testing
-            _mockPlots[0].Plant("sunflower_01");
-            if (_mockPlots[0].CurrentPlant != null)
-            {
-                _mockPlots[0].CurrentPlant.CurrentXp = 50;
-            }
+            SeedFlowerTemplates();
+            SeedConsumables();
+            SeedPlots();
         }
 
-        public async Task<List<PlotState>> GetGardenStateAsync(string userId)
+        private void SeedFlowerTemplates()
         {
-            await Task.Delay(50); // Reduced from 500ms for fast local dev testing
+            var sunflower = new FlowerTemplate
+            {
+                Id = "flower_sunflower",
+                Name = "Sunflower",
+                BasePrice = 50,
+                SynergyId = null,
+            };
+            sunflower.Stages.Add(new StageDefinition { Level = 1, XpRequired = 0, ModelKey = "stage_seedling" });
+            sunflower.Stages.Add(new StageDefinition { Level = 4, XpRequired = 100, ModelKey = "stage_young" });
+            sunflower.Stages.Add(new StageDefinition { Level = 7, XpRequired = 300, ModelKey = "stage_mature" });
+
+            var rose = new FlowerTemplate
+            {
+                Id = "flower_rose",
+                Name = "Rose",
+                BasePrice = 80,
+                SynergyId = null,
+            };
+            rose.Stages.Add(new StageDefinition { Level = 1, XpRequired = 0, ModelKey = "stage_seedling" });
+            rose.Stages.Add(new StageDefinition { Level = 4, XpRequired = 120, ModelKey = "stage_young" });
+            rose.Stages.Add(new StageDefinition { Level = 7, XpRequired = 360, ModelKey = "stage_mature" });
+
+            _flowerTemplates[sunflower.Id] = sunflower;
+            _flowerTemplates[rose.Id] = rose;
+        }
+
+        private void SeedConsumables()
+        {
+            // Mirrors what MockInventoryService would seed — kept here so plot sync can resolve XP locally.
+            var water = new EcoGame.Inventory.Domain.Entities.Item(
+                "item_water", "Watering Can",
+                EcoGame.Inventory.Domain.Entities.ItemType.Water, receivedExp: 20, cooldownTime: 3600);
+            var fert = new EcoGame.Inventory.Domain.Entities.Item(
+                "item_fertilizer", "Fertilizer",
+                EcoGame.Inventory.Domain.Entities.ItemType.Fertilizer, receivedExp: 50, cooldownTime: 7200);
+            var pest = new EcoGame.Inventory.Domain.Entities.Item(
+                "item_pesticide", "Pesticide",
+                EcoGame.Inventory.Domain.Entities.ItemType.Pesticide, receivedExp: 50, cooldownTime: 7200);
+
+            _consumables[water.Id] = water;
+            _consumables[fert.Id] = fert;
+            _consumables[pest.Id] = pest;
+        }
+
+        private void SeedPlots()
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                _mockPlots.Add(new Plot($"plot_{i}", MockGardenId, i));
+            }
+
+            // Pre-plant one flower for testing
+            var seeded = new PlantedFlower("flower_sunflower", "user_default") { CurrentXp = 50 };
+            _mockPlots[0].Plant(seeded);
+        }
+
+        public async Task<List<Plot>> GetGardenStateAsync(string userId)
+        {
+            await Task.Delay(50);
             Debug.Log($"[MockGardenService] Fetched garden state for user: {userId}");
             return _mockPlots;
         }
 
-        public async Task<bool> SavePlotStateAsync(string userId, PlotState plot)
+        public async Task<bool> SavePlotStateAsync(string userId, Plot plot)
         {
-            await Task.Delay(10); // Reduced from 100ms
+            await Task.Delay(10);
             Debug.Log($"[MockGardenService] Saved state for plot: {plot.Id} for user: {userId}");
             return true;
         }
 
-        public async Task<List<PlotState>> SyncBatchActionsAsync(string userId, List<CareAction> actions)
+        public async Task<List<Plot>> SyncBatchActionsAsync(string userId, List<CareAction> actions)
         {
-            await Task.Delay(50); // Reduced from 800ms to make planting near-instant!
+            await Task.Delay(50);
             Debug.Log($"[MockGardenService] Synchronized {actions.Count} care actions for user: {userId}");
-            
+
             foreach (var action in actions)
             {
                 var plot = _mockPlots.Find(p => p.Id == action.PlotId);
                 if (plot == null) continue;
 
-                if (action.ActionType == "PLANT")
+                switch (action.ActionType)
                 {
-                    string seedId = action.ItemId;
-                    if (!plot.IsOccupied)
-                    {
-                        // In mock service, we plant the flower.
-                        // We map seed_1 -> sunflower_01, seed_2 -> rose_01 (as mock plant IDs)
-                        string plantId = seedId == "seed_2" ? "rose_01" : "sunflower_01";
-                        plot.Plant(plantId);
-                        Debug.Log($"[MockGardenService] Successfully simulated PLANT of seed '{seedId}' as plant '{plantId}' on plot '{plot.Id}'");
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[MockGardenService] Refused PLANT on plot '{plot.Id}' because it is already occupied!");
-                    }
-                }
-                else if (action.ActionType == "WATER")
-                {
-                    if (plot.IsOccupied && plot.CurrentPlant != null)
-                    {
-                        plot.CurrentPlant.LastWateredAt = DateTime.Now;
-                        plot.CurrentPlant.CurrentXp += 20;
-                        Debug.Log($"[MockGardenService] Successfully simulated WATER on plot '{plot.Id}'");
-                    }
-                }
-                else if (action.ActionType == "FERTILIZE")
-                {
-                    if (plot.IsOccupied && plot.CurrentPlant != null)
-                    {
-                        plot.CurrentPlant.LastFertilizedAt = DateTime.Now;
-                        plot.CurrentPlant.CurrentXp += 50;
-                        Debug.Log($"[MockGardenService] Successfully simulated FERTILIZE on plot '{plot.Id}'");
-                    }
+                    case CareActionType.Plant:
+                        TryPlant(plot, action, userId);
+                        break;
+                    case CareActionType.Water:
+                        TryApplyConsumable(plot, action, isWater: true);
+                        break;
+                    case CareActionType.Fertilize:
+                    case CareActionType.Pesticide:
+                        TryApplyConsumable(plot, action, isWater: false);
+                        break;
                 }
             }
-            
+
             return _mockPlots;
         }
 
-        public async Task<List<PlantDefinition>> GetPlantDefinitionsAsync()
+        private void TryPlant(Plot plot, CareAction action, string userId)
         {
-            await Task.Delay(30); // Reduced from 300ms
-            Debug.Log("[MockGardenService] Fetched plant definitions.");
-            return new List<PlantDefinition>
+            if (plot.IsOccupied)
             {
-                new PlantDefinition { Id = "sunflower_01", Name = "Sunflower", WateringXp = 20, FertilizingXp = 50, WateringCooldown = 3600, FertilizingCooldown = 7200 },
-                new PlantDefinition { Id = "rose_01", Name = "Rose", WateringXp = 15, FertilizingXp = 40, WateringCooldown = 1800, FertilizingCooldown = 3600 }
-            };
+                Debug.LogWarning($"[MockGardenService] Refused PLANT on plot '{plot.Id}' — already occupied.");
+                return;
+            }
+            if (string.IsNullOrEmpty(action.ReferenceId) || !_flowerTemplates.ContainsKey(action.ReferenceId))
+            {
+                Debug.LogError($"[MockGardenService] PLANT failed — FlowerTemplate '{action.ReferenceId}' not in mock catalog.");
+                return;
+            }
+
+            var flower = new PlantedFlower(action.ReferenceId, userId);
+            plot.Plant(flower);
+            Debug.Log($"[MockGardenService] PLANT '{action.ReferenceId}' on plot '{plot.Id}'");
+        }
+
+        private void TryApplyConsumable(Plot plot, CareAction action, bool isWater)
+        {
+            if (!plot.IsOccupied || plot.CurrentPlant == null)
+            {
+                Debug.LogWarning($"[MockGardenService] Refused {action.ActionType} on plot '{plot.Id}' — empty.");
+                return;
+            }
+            if (string.IsNullOrEmpty(action.ReferenceId) || !_consumables.TryGetValue(action.ReferenceId, out var item))
+            {
+                Debug.LogError($"[MockGardenService] {action.ActionType} failed — Item '{action.ReferenceId}' not in mock catalog.");
+                return;
+            }
+
+            plot.CurrentPlant.CurrentXp += item.ReceivedExp;
+            if (isWater) plot.CurrentPlant.LastWateredAt = DateTime.UtcNow;
+            else plot.CurrentPlant.LastFertilizedAt = DateTime.UtcNow;
+
+            Debug.Log($"[MockGardenService] {action.ActionType} +{item.ReceivedExp} XP on plot '{plot.Id}'");
+        }
+
+        public async Task<List<FlowerTemplate>> GetFlowerTemplatesAsync()
+        {
+            await Task.Delay(30);
+            return new List<FlowerTemplate>(_flowerTemplates.Values);
+        }
+
+        public async Task<List<Synergy>> GetSynergiesAsync()
+        {
+            await Task.Delay(30);
+            return new List<Synergy>();
         }
     }
 }

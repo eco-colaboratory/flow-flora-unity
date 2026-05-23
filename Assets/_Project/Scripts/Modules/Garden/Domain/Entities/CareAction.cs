@@ -3,24 +3,38 @@ using System;
 namespace EcoGame.Garden.Domain.Entities
 {
     /// <summary>
-    /// Represents a care action performed on a plant (e.g., watering, fertilizing).
-    /// Used for syncing actions with the server.
+    /// Action types accepted by the care batch endpoint.
+    /// String constants (not an enum) so the API contract stays simple JSON.
+    /// </summary>
+    public static class CareActionType
+    {
+        public const string Plant = "PLANT";
+        public const string Water = "WATER";
+        public const string Fertilize = "FERTILIZE";
+        public const string Pesticide = "PESTICIDE";
+    }
+
+    /// <summary>
+    /// One care action performed on a plot. Carries an idempotency key for retry-safe sync.
+    /// `ReferenceId` is the inventory entry consumed/used:
+    ///   - PLANT  → FlowerTemplate.Id (the seed)
+    ///   - WATER/FERTILIZE/PESTICIDE → Item.Id (the consumable)
     /// </summary>
     [Serializable]
     public class CareAction
     {
         public string ActionId;
         public string PlotId;
-        public string ActionType; // e.g., "WATER", "FERTILIZE", "MEDICINE", "PLANT"
-        public string ItemId; // Used for PLANT or FERTILIZE
+        public string ActionType;
+        public string ReferenceId;
         public DateTime Timestamp;
 
-        public CareAction(string plotId, string actionType, string itemId = null)
+        public CareAction(string plotId, string actionType, string referenceId = null)
         {
             ActionId = Guid.NewGuid().ToString();
             PlotId = plotId;
             ActionType = actionType;
-            ItemId = itemId;
+            ReferenceId = referenceId;
             Timestamp = DateTime.UtcNow;
         }
     }

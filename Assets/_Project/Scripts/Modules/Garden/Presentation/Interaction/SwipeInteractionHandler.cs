@@ -8,15 +8,18 @@ using EcoGame.Garden.Presentation.Views;
 namespace EcoGame.Garden.Presentation.Interaction
 {
     /// <summary>
-    /// Handles swipe-based interactions using the New Input System.
-    /// Detects plots under the pointer and queues actions for batch synchronization.
-    /// Follows SOLID by separating input detection from business logic.
+    /// Detects swipes across plots and batches CareActions for sync.
+    /// `currentActionType` must be one of `CareActionType` constants;
+    /// `consumableItemId` is the Item.Id used as the action's reference (e.g., item_water).
     /// </summary>
     public class SwipeInteractionHandler : MonoBehaviour
     {
-        [Header("Tools Setup")]
-        [Tooltip("The type of action currently selected (e.g., WATER, SEED, FERTILIZER).")]
-        public string currentActionType = "WATER";
+        [Header("Tool Setup")]
+        [Tooltip("Care action type. Use CareActionType constants (WATER / FERTILIZE / PESTICIDE).")]
+        public string currentActionType = CareActionType.Water;
+
+        [Tooltip("Item.Id of the consumable backing this tool (e.g., item_water).")]
+        public string consumableItemId = "item_water";
 
         [Tooltip("Layer mask for the plots to optimize raycasting.")]
         public LayerMask plotLayer;
@@ -35,11 +38,7 @@ namespace EcoGame.Garden.Presentation.Interaction
         private void Update()
         {
             HandleInput();
-            
-            if (_isSwiping)
-            {
-                DetectPlotUnderPointer();
-            }
+            if (_isSwiping) DetectPlotUnderPointer();
         }
 
         private void HandleInput()
@@ -47,33 +46,21 @@ namespace EcoGame.Garden.Presentation.Interaction
             var mouse = Mouse.current;
             if (mouse == null) return;
 
-            if (mouse.leftButton.wasPressedThisFrame)
-            {
-                StartSwipe();
-            }
-            else if (mouse.leftButton.wasReleasedThisFrame)
-            {
-                EndSwipe();
-            }
+            if (mouse.leftButton.wasPressedThisFrame) StartSwipe();
+            else if (mouse.leftButton.wasReleasedThisFrame) EndSwipe();
         }
 
         private void StartSwipe()
         {
             _isSwiping = true;
             _affectedPlots.Clear();
-            Debug.Log("[SwipeInteractionHandler] Swipe sequence started.");
         }
 
         private void EndSwipe()
         {
             if (!_isSwiping) return;
-
             _isSwiping = false;
-            if (_affectedPlots.Count > 0)
-            {
-                SendBatchActions();
-            }
-            Debug.Log("[SwipeInteractionHandler] Swipe sequence ended.");
+            if (_affectedPlots.Count > 0) SendBatchActions();
         }
 
         private void DetectPlotUnderPointer()
@@ -85,42 +72,26 @@ namespace EcoGame.Garden.Presentation.Interaction
             {
                 if (hit.collider.TryGetComponent<PlotView>(out var plotView))
                 {
-                    if (!_affectedPlots.Contains(plotView))
+                    if (_affectedPlots.Add(plotView))
                     {
-                        _affectedPlots.Add(plotView);
-                        ExecuteLocalPrediction(plotView);
+                        plotView.PlayCareEffect(currentActionType);
                     }
                 }
             }
-        }
-
-        private void ExecuteLocalPrediction(PlotView plotView)
-        {
-            // Trigger visual feedback immediately for smooth UX (Local Prediction)
-            Debug.Log($"[SwipeInteractionHandler] Predicating {currentActionType} on plot {plotView.PlotId}");
-            plotView.PlayCareEffect(currentActionType);
         }
 
         private void SendBatchActions()
         {
             if (_affectedPlots.Count == 0) return;
 
-            Debug.Log($"[SwipeInteractionHandler] Preparing batch sync for {_affectedPlots.Count} plots.");
-
-            List<CareAction> actions = new List<CareAction>();
+            var actions = new List<CareAction>();
             foreach (var plotView in _affectedPlots)
             {
-                actions.Add(new CareAction(plotView.PlotId, currentActionType));
+                actions.Add(new CareAction(plotView.PlotId, currentActionType, consumableItemId));
             }
 
-            if (GardenManager.Instance != null)
-            {
-                GardenManager.Instance.SyncActions(actions);
-            }
-            else
-            {
-                Debug.LogWarning("[SwipeInteractionHandler] GardenManager instance not found. Actions could not be synced.");
-            }
+            if (GardenManager.Instance != null) GardenManager.Instance.SyncActions(actions);
+            else Debug.LogWarning("[SwipeInteractionHandler] GardenManager.Instance not found.");
         }
     }
 }

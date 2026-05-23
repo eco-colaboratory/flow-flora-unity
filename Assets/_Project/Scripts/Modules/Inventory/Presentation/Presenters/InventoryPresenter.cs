@@ -1,12 +1,14 @@
 using UnityEngine;
 using EcoGame.Inventory.Application.Managers;
+using EcoGame.Inventory.Domain.Entities;
 using EcoGame.Inventory.Presentation.Views;
 
 namespace EcoGame.Inventory.Presentation.Presenters
 {
     /// <summary>
-    /// Bridges the InventoryManager (Logic) and InventoryView (UI).
-    /// Follows MVP pattern.
+    /// MVP presenter for the Inventory screen. Bridges InventoryManager and InventoryView.
+    /// All user-side identifiers are `InventoryItem.Id` (per-user entry id); catalog
+    /// lookups translate that to the polymorphic reference id internally.
     /// </summary>
     public class InventoryPresenter : MonoBehaviour
     {
@@ -16,56 +18,68 @@ namespace EcoGame.Inventory.Presentation.Presenters
         {
             if (_view == null) _view = GetComponentInChildren<InventoryView>();
 
-            // Listen to Manager events
-            InventoryManager.Instance.OnInventoryUpdated += items => {
-                _view.RenderInventory(items, InventoryManager.Instance.GetItemMetadata);
-            };
+            if (InventoryManager.Instance == null)
+            {
+                Debug.LogError("[InventoryPresenter] InventoryManager.Instance is null in Start.");
+                return;
+            }
 
-            // Listen to View events
+            InventoryManager.Instance.OnInventoryUpdated += inv => _view.RenderInventory(inv);
+
             _view.OnCloseClicked += () => _view.SetVisible(false);
-            _view.OnItemSelected += itemId => {
-                var metadata = InventoryManager.Instance.GetItemMetadata(itemId);
-                _view.UpdateDetails(metadata);
-            };
-            _view.OnUseClicked += async itemId => {
-                var metadata = InventoryManager.Instance.GetItemMetadata(itemId);
-                
-                bool isSeed = (metadata != null && metadata.Category == EcoGame.Inventory.Domain.Entities.ItemCategory.Seed) || 
-                              itemId.ToLower().Contains("seed");
 
-                if (isSeed)
+            _view.OnItemSelected += inventoryItemId =>
+            {
+                var entry = FindEntry(inventoryItemId);
+                var data = entry != null ? InventoryManager.Instance.GetItemData(entry.GetReferenceId()) : null;
+                _view.UpdateDetails(data);
+            };
+
+            _view.OnUseClicked += async inventoryItemId =>
+            {
+                var entry = FindEntry(inventoryItemId);
+                if (entry == null)
                 {
-                    // Don't consume the seed right now. Equip it to the planting tool.
+                    Debug.LogError($"[InventoryPresenter] Inventory entry '{inventoryItemId}' no longer exists.");
+                    return;
+                }
+
+                var data = InventoryManager.Instance.GetItemData(entry.GetReferenceId());
+                if (data == null)
+                {
+                    Debug.LogError($"[InventoryPresenter] Reference '{entry.GetReferenceId()}' missing from catalog.");
+                    return;
+                }
+
+                if (data.IsSeed)
+                {
+                    // Equip the planting tool with the FlowerTemplate.Id — don't consume yet.
                     if (EcoGame.Garden.Application.Managers.InteractionManager.Instance != null)
                     {
-                        EcoGame.Garden.Application.Managers.InteractionManager.Instance.SelectSeedToPlant(itemId);
-                        _view.SetVisible(false); // Close the bag automatically
+                        EcoGame.Garden.Application.Managers.InteractionManager.Instance.SelectSeedToPlant(data.Id);
+                        _view.SetVisible(false);
                     }
+                    return;
                 }
-                else if (metadata == null)
-                {
-                    Debug.LogError($"[InventoryPresenter] Cannot use item '{itemId}' because its metadata is missing from the Catalog.");
-                }
-                else
-                {
-                    // Generic item consumption (e.g. food/potion)
-                    bool success = await InventoryManager.Instance.UseItem(itemId);
-                    if (success)
-                    {
-                        Debug.Log($"[InventoryPresenter] Successfully used {itemId}");
-                    }
-                }
+
+                // Consumables (and anything else with an effect): server-side decrement.
+                var success = await InventoryManager.Instance.UseItem(inventoryItemId);
+                if (success) Debug.Log($"[InventoryPresenter] Used inventory entry {inventoryItemId} ({data.Id}).");
             };
 
-            // Initial render
             _view.SetVisible(false);
             RefreshAndRender();
         }
 
+        private InventoryItem FindEntry(string inventoryItemId)
+        {
+            var inv = InventoryManager.Instance.CurrentInventory;
+            return inv != null ? inv.Items.Find(i => i.Id == inventoryItemId) : null;
+        }
+
         private void RefreshAndRender()
         {
-            var items = InventoryManager.Instance.GetCurrentInventory();
-            _view.RenderInventory(items, InventoryManager.Instance.GetItemMetadata);
+            _view.RenderInventory(InventoryManager.Instance.CurrentInventory);
         }
 
         public void OpenInventory()

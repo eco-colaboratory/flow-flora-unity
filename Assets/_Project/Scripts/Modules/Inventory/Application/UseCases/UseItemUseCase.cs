@@ -7,65 +7,47 @@ using EcoGame.Inventory.Domain.Interfaces;
 namespace EcoGame.Inventory.Application.UseCases
 {
     /// <summary>
-    /// Use case for using an item from the inventory.
-    /// Encapsulates the business logic of item consumption.
+    /// Use case for consuming an inventory entry.
+    /// `inventoryItemId` is the per-user `InventoryItem.Id` (not the FlowerTemplate /
+    /// Item / Decor reference ID). Effects are keyed by the reference ID so callers
+    /// register once per definition regardless of which user owns the stack.
     /// </summary>
     public class UseItemUseCase
     {
         private readonly IInventoryService _inventoryService;
-        private readonly Dictionary<string, Action<string>> _itemEffects = new Dictionary<string, Action<string>>();
+        private readonly Dictionary<string, Action<string>> _effectsByReferenceId = new Dictionary<string, Action<string>>();
 
         public UseItemUseCase(IInventoryService inventoryService)
         {
             _inventoryService = inventoryService;
         }
 
-        /// <summary>
-        /// Registers a handler for a specific item ID or category.
-        /// </summary>
-        public void RegisterEffect(string itemId, Action<string> effect)
-        {
-            _itemEffects[itemId] = effect;
-        }
+        public void RegisterEffect(string referenceId, Action<string> effect)
+            => _effectsByReferenceId[referenceId] = effect;
 
-        /// <summary>
-        /// Executes the use item logic.
-        /// </summary>
-        public async Task<bool> ExecuteAsync(string itemId, int quantity = 1)
+        public async Task<bool> ExecuteAsync(string userId, string inventoryItemId, string referenceId, int quantity = 1)
         {
-            // 1. Basic validation
-            if (string.IsNullOrEmpty(itemId) || quantity <= 0)
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(inventoryItemId) || quantity <= 0)
             {
-                Debug.LogWarning("[UseItemUseCase] Invalid usage parameters.");
+                Debug.LogWarning("[UseItemUseCase] Invalid parameters.");
                 return false;
             }
 
-            // 2. Perform backend operation
-            bool serverSuccess = await _inventoryService.UseItemAsync(itemId, quantity);
-
-            if (!serverSuccess)
+            bool ok = await _inventoryService.UseItemAsync(userId, inventoryItemId, quantity);
+            if (!ok)
             {
-                Debug.LogError($"[UseItemUseCase] Server failed to use item: {itemId}");
+                Debug.LogError($"[UseItemUseCase] Server rejected use of inventory entry: {inventoryItemId}");
                 return false;
             }
 
-            // 3. Trigger side effects (e.g., applying fertilizer effects in Garden)
-            // This could be done via events or a mediator
-            TriggerItemEffect(itemId);
-
+            TriggerEffect(referenceId);
             return true;
         }
 
-        private void TriggerItemEffect(string itemId)
+        private void TriggerEffect(string referenceId)
         {
-            if (_itemEffects.TryGetValue(itemId, out var effect))
-            {
-                effect.Invoke(itemId);
-            }
-            else
-            {
-                Debug.Log($"[UseItemUseCase] No specific effect registered for: {itemId}");
-            }
+            if (string.IsNullOrEmpty(referenceId)) return;
+            if (_effectsByReferenceId.TryGetValue(referenceId, out var effect)) effect.Invoke(referenceId);
         }
     }
 }

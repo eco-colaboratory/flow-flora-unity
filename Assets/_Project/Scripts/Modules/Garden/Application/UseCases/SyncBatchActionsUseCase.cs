@@ -9,7 +9,7 @@ namespace EcoGame.Garden.Application.UseCases
     /// <summary>
     /// Use case for syncing a batch of care actions with the server.
     /// </summary>
-    public class SyncBatchActionsUseCase : IGardenUseCase<SyncBatchActionsRequest, List<PlotState>>
+    public class SyncBatchActionsUseCase : IGardenUseCase<SyncBatchActionsRequest, List<Plot>>
     {
         private readonly IGardenService _gardenService;
 
@@ -18,10 +18,8 @@ namespace EcoGame.Garden.Application.UseCases
             _gardenService = gardenService;
         }
 
-        public async Task<List<PlotState>> ExecuteAsync(SyncBatchActionsRequest request)
-        {
-            return await _gardenService.SyncBatchActionsAsync(request.UserId, request.Actions);
-        }
+        public Task<List<Plot>> ExecuteAsync(SyncBatchActionsRequest request)
+            => _gardenService.SyncBatchActionsAsync(request.UserId, request.Actions);
     }
 
     public class SyncBatchActionsRequest

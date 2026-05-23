@@ -9,7 +9,7 @@ namespace EcoGame.Garden.Application.UseCases
     /// <summary>
     /// Use case for retrieving the garden state for a specific user.
     /// </summary>
-    public class GetGardenStateUseCase : IGardenUseCase<string, List<PlotState>>
+    public class GetGardenStateUseCase : IGardenUseCase<string, List<Plot>>
     {
         private readonly IGardenService _gardenService;
 
@@ -18,9 +18,6 @@ namespace EcoGame.Garden.Application.UseCases
             _gardenService = gardenService;
         }
 
-        public async Task<List<PlotState>> ExecuteAsync(string userId)
-        {
-            return await _gardenService.GetGardenStateAsync(userId);
-        }
+        public Task<List<Plot>> ExecuteAsync(string userId) => _gardenService.GetGardenStateAsync(userId);
     }
 }

@@ -6,22 +6,19 @@ namespace EcoGame.Inventory.Infrastructure.Data
     [CreateAssetMenu(fileName = "ItemCatalog", menuName = "EcoGame/Inventory/Item Catalog")]
     public class ItemCatalogSO : ScriptableObject
     {
-        [Tooltip("Add all your ItemDataSO assets here.")]
+        [Tooltip("Add all ItemDataSO assets (seeds + consumables + decor) here.")]
         public List<ItemDataSO> AllItems = new List<ItemDataSO>();
 
         /// <summary>
-        /// Looks up an ItemDataSO based on the Definition Id.
+        /// Looks up a catalog entry by its stable ID (matches the backend table PK
+        /// — FlowerTemplate.Id for seeds, Item.Id for consumables, Decor.Id for decor).
         /// </summary>
         public ItemDataSO GetItemByID(string idToFind)
         {
             if (string.IsNullOrEmpty(idToFind)) return null;
-
-            foreach (var item in AllItems)
+            foreach (var entry in AllItems)
             {
-                if (item != null && item.Definition != null && item.Definition.Id == idToFind)
-                {
-                    return item;
-                }
+                if (entry != null && entry.Id == idToFind) return entry;
             }
             return null;
         }

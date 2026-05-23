@@ -5,25 +5,15 @@ using EcoGame.Inventory.Domain.Entities;
 namespace EcoGame.Inventory.Domain.Interfaces
 {
     /// <summary>
-    /// Interface for inventory data operations. 
-    /// Decouples the Application layer from the Infrastructure (APIs, Mocks).
+    /// Backend contract for inventory operations.
+    /// Master data (FlowerTemplate / Item / Decor metadata) is loaded via the Garden /
+    /// Inventory metadata endpoints; this interface focuses on the per-user inventory state.
     /// </summary>
     public interface IInventoryService
     {
-        /// <summary>
-        /// Fetches the current player's inventory from the backend.
-        /// </summary>
-        Task<List<InventoryItem>> GetInventoryAsync();
-
-        /// <summary>
-        /// Notifies the backend that an item has been used.
-        /// </summary>
-        /// <returns>True if the operation was successful on the server.</returns>
-        Task<bool> UseItemAsync(string itemId, int quantity = 1);
-
-        /// <summary>
-        /// Fetches master item definitions (metadata) from the backend for syncing.
-        /// </summary>
-        Task<List<ItemDefinition>> GetItemDefinitionsAsync();
+        Task<UserInventory> GetInventoryAsync(string userId);
+        Task<bool> UseItemAsync(string userId, string inventoryItemId, int quantity = 1);
+        Task<List<Item>> GetConsumableDefinitionsAsync();
+        Task<List<Decor>> GetDecorDefinitionsAsync();
     }
 }

@@ -5,10 +5,8 @@ namespace EcoGame.Inventory.Domain.Entities
     /// </summary>
     public enum ItemCategory
     {
-        Seed,
-        Consumable, // Fertilizer, Pesticide, etc.
-        Decor,
-        Tool,
-        Currency
+        Seed,        // Backed by FlowerTemplate
+        Consumable,  // Backed by Item (Water, Fertilizer, Pesticide)
+        Decor        // Backed by Decor
     }
 }
