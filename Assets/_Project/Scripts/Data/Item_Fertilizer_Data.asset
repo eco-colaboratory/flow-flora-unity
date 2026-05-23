@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03c8f3b89681e5241a5d224d6bf5395a, type: 3}
+  m_Name: Item_Fertilizer_Data
+  m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Inventory.Infrastructure.Data.ItemDataSO
+  _category: 1
+  _id: item_fertilizer
+  _displayName: "Ph\xE2n b\xF3n"
+  _description: "B\xF3n cho c\xE2y để tăng XP nhanh gấp đ\xF4i so với tưới nước."
+  _price: 50
+  _maxStackSize: 99
+  _icon: {fileID: 7630737238206945431, guid: cb329bbca95fbc749a43c344867c77ab, type: 3}
+  _plantPrefab: {fileID: 0}
+  _synergyId:
+  _receivedExp: 50
+  _cooldownTime: 7200
+  _consumableType: 1

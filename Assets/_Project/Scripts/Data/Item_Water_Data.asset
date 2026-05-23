@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03c8f3b89681e5241a5d224d6bf5395a, type: 3}
+  m_Name: Item_Water_Data
+  m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Inventory.Infrastructure.Data.ItemDataSO
+  _category: 1
+  _id: item_water
+  _displayName: "B\xECnh tưới"
+  _description: "Tưới nước cho c\xE2y để tăng XP v\xE0 gi\xFAp c\xE2y ph\xE1t triển."
+  _price: 20
+  _maxStackSize: 99
+  _icon: {fileID: 9087975755733190146, guid: f5a1812c4b9e1db498092d35d5d098e7, type: 3}
+  _plantPrefab: {fileID: 0}
+  _synergyId:
+  _receivedExp: 20
+  _cooldownTime: 3600
+  _consumableType: 0

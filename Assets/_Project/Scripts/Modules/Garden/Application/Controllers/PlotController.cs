@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using EcoGame.Garden.Application.Managers;
+using EcoGame.Inventory.Application.Managers;
 
 namespace EcoGame.Garden.Application.Controllers
 {
     /// <summary>
-    /// Handles user clicks on a Plot GameObject. Routes the planting intent into
-    /// GardenManager.OptimisticPlant. Pure UI-side controller — no business logic.
+    /// Handles user clicks on a Plot GameObject. Routes the intent to GardenManager:
+    /// - Planting mode + empty plot       → OptimisticPlant
+    /// - UsingConsumable mode + occupied  → OptimisticUseConsumable
     /// </summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public class PlotController : MonoBehaviour, IPointerClickHandler
@@ -17,12 +19,23 @@ namespace EcoGame.Garden.Application.Controllers
         public void OnPointerClick(PointerEventData eventData)
         {
             if (InteractionManager.Instance == null || GardenManager.Instance == null) return;
-            if (InteractionManager.Instance.CurrentMode != InteractionMode.Planting)
-            {
-                Debug.Log($"[PlotController] Clicked on plot {_plotId} with no tool selected.");
-                return;
-            }
 
+            switch (InteractionManager.Instance.CurrentMode)
+            {
+                case InteractionMode.Planting:
+                    HandlePlanting();
+                    break;
+                case InteractionMode.UsingConsumable:
+                    HandleConsumable();
+                    break;
+                default:
+                    Debug.Log($"[PlotController] Clicked on plot {_plotId} with no tool equipped.");
+                    break;
+            }
+        }
+
+        private void HandlePlanting()
+        {
             var plot = GardenManager.Instance.GetPlot(_plotId);
             if (plot == null) return;
 
@@ -35,11 +48,11 @@ namespace EcoGame.Garden.Application.Controllers
             string flowerTemplateId = InteractionManager.Instance.ActiveSeedId;
             if (string.IsNullOrEmpty(flowerTemplateId))
             {
-                Debug.LogError("[PlotController] No active seed selected. Open the Bag UI, select a seed, click 'Use' to equip it.");
+                Debug.LogError("[PlotController] No active seed equipped. Open the Bag UI, select a seed, click 'Use' to equip it.");
                 return;
             }
 
-            var inv = EcoGame.Inventory.Application.Managers.InventoryManager.Instance;
+            var inv = InventoryManager.Instance;
             if (inv == null)
             {
                 Debug.LogError("[PlotController] InventoryManager.Instance is null. Cannot validate seed availability.");
@@ -70,6 +83,54 @@ namespace EcoGame.Garden.Application.Controllers
             GardenManager.Instance.OptimisticPlant(_plotId, flowerTemplateId);
 
             if (owned <= 1) InteractionManager.Instance.ResetMode();
+        }
+
+        private void HandleConsumable()
+        {
+            var plot = GardenManager.Instance.GetPlot(_plotId);
+            if (plot == null) return;
+
+            if (!plot.IsOccupied)
+            {
+                Debug.LogWarning($"[PlotController] Cannot use consumable on empty plot {_plotId}. Plant a flower first.");
+                return;
+            }
+            if (plot.IsPendingSync)
+            {
+                Debug.LogWarning($"[PlotController] Plot {_plotId} has a pending sync. Try again in a moment.");
+                return;
+            }
+
+            var im = InteractionManager.Instance;
+            string inventoryItemId = im.ActiveConsumableInventoryItemId;
+            string referenceId = im.ActiveConsumableReferenceId;
+            string actionType = im.ActiveCareActionType;
+
+            if (string.IsNullOrEmpty(inventoryItemId) || string.IsNullOrEmpty(referenceId) || string.IsNullOrEmpty(actionType))
+            {
+                Debug.LogError("[PlotController] Consumable mode active but selection data is incomplete.");
+                return;
+            }
+
+            var inv = InventoryManager.Instance;
+            if (inv == null)
+            {
+                Debug.LogError("[PlotController] InventoryManager.Instance is null. Cannot validate consumable availability.");
+                return;
+            }
+
+            var entry = inv.FindEntryByReferenceId(referenceId);
+            int owned = entry != null ? entry.Quantity : 0;
+            if (owned <= 0)
+            {
+                Debug.LogError($"[PlotController] No '{referenceId}' left in inventory.");
+                im.ResetMode();
+                return;
+            }
+
+            GardenManager.Instance.OptimisticUseConsumable(_plotId, actionType, inventoryItemId, referenceId);
+
+            if (owned <= 1) im.ResetMode();
         }
     }
 }

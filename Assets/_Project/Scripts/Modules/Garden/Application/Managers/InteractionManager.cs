@@ -1,91 +1,165 @@
 using UnityEngine;
-using UnityEngine.UI; // Required for Image
+using UnityEngine.Serialization;
+using UnityEngine.UI;
 using EcoGame.Inventory.Application.Managers;
+using EcoGame.Inventory.Domain.Entities;
+using EcoGame.Inventory.Infrastructure.Data;
+using EcoGame.Garden.Domain.Entities;
 
 namespace EcoGame.Garden.Application.Managers
 {
-    public enum InteractionMode 
-    {   
-        None, 
-        Planting, 
-        Watering 
+    public enum InteractionMode
+    {
+        None,
+        Planting,
+        UsingConsumable,
     }
 
     /// <summary>
-    /// Manages the current tool or interaction mode selected by the player.
-    /// Follows the Singleton pattern for easy access by UI and Scene objects.
+    /// Tracks the player's currently equipped tool — either a seed (Planting) or
+    /// a consumable (UsingConsumable). The Active Tool Icon on the HUD mirrors the
+    /// last selection from the Bag UI; the next plot click applies that tool.
     /// </summary>
     public class InteractionManager : MonoBehaviour
     {
         public static InteractionManager Instance { get; private set; }
-        
+
         public InteractionMode CurrentMode { get; private set; } = InteractionMode.None;
 
         [Header("UI References")]
-        [Tooltip("The Image component of the Grow_Icon_UI on the screen.")]
-        [SerializeField] private Image _growIconUiImage;
+        [Tooltip("HUD icon that shows whichever tool is currently equipped (seed or consumable).")]
+        [FormerlySerializedAs("_growIconUiImage")]
+        [SerializeField] private Image _activeToolIcon;
 
-        [Header("Default Planting Tool")]
-        [Tooltip("The default sprite to show when no specific seed is selected.")]
-        [SerializeField] private Sprite _defaultGrowIcon;
+        [Header("Defaults")]
+        [Tooltip("Sprite shown when no tool is equipped.")]
+        [FormerlySerializedAs("_defaultGrowIcon")]
+        [SerializeField] private Sprite _defaultIcon;
 
-        // Stores the currently selected seed ID from the inventory
+        // Seed-only state
         public string ActiveSeedId { get; private set; }
+
+        // Consumable-only state
+        public string ActiveConsumableInventoryItemId { get; private set; }
+        public string ActiveConsumableReferenceId { get; private set; }
+        public string ActiveCareActionType { get; private set; }
 
         private void Awake()
         {
-            if (Instance == null) 
+            if (Instance == null)
             {
                 Instance = this;
             }
-            else 
+            else
             {
                 Destroy(gameObject);
             }
         }
 
-
-
         /// <summary>
-        /// Called when a seed is "Used" from the Inventory bag.
-        /// Turns on planting mode and stores the specific seed to be planted.
+        /// Equip a seed for planting. Inventory is not decremented until the player
+        /// actually clicks an empty plot.
         /// </summary>
         public void SelectSeedToPlant(string seedItemId)
         {
             ActiveSeedId = seedItemId;
+            ClearConsumableSelection();
             CurrentMode = InteractionMode.Planting;
+            UpdateActiveToolIcon(seedItemId);
 
-            // Look up the icon from the Inventory System to update our UI button
-            if (InventoryManager.Instance != null && _growIconUiImage != null)
-            {
-                var seedData = InventoryManager.Instance.GetItemData(seedItemId);
-                if (seedData != null && seedData.Icon != null)
-                {
-                    _growIconUiImage.sprite = seedData.Icon;
-                }
-                else if (seedData == null)
-                {
-                    Debug.LogError($"[InteractionManager] CRITICAL: Seed '{seedItemId}' is NOT in the Item Catalog! Icon cannot be updated.");
-                }
-            }
-
-            Debug.Log($"[InteractionManager] Selected seed: {seedItemId} for planting. Mode set to Planting.");
+            Debug.Log($"[InteractionManager] Equipped seed '{seedItemId}'. Click an empty plot to plant.");
         }
 
         /// <summary>
-        /// Resets the interaction mode back to default.
+        /// Equip a consumable (water/fertilizer/pesticide). Inventory is not
+        /// decremented until the player actually clicks a planted flower.
+        /// </summary>
+        public void SelectConsumableToUse(InventoryItem entry, ItemDataSO data)
+        {
+            if (entry == null || data == null)
+            {
+                Debug.LogError("[InteractionManager] SelectConsumableToUse called with null entry or data.");
+                return;
+            }
+            if (!data.IsConsumable)
+            {
+                Debug.LogError($"[InteractionManager] '{data.Id}' is not a Consumable.");
+                return;
+            }
+
+            ActiveConsumableInventoryItemId = entry.Id;
+            ActiveConsumableReferenceId = data.Id;
+            ActiveCareActionType = MapToCareActionType(data.ConsumableType);
+            ActiveSeedId = null;
+            CurrentMode = InteractionMode.UsingConsumable;
+            UpdateActiveToolIcon(data.Id);
+
+            Debug.Log($"[InteractionManager] Equipped consumable '{data.Id}' ({ActiveCareActionType}). Click a planted flower to apply.");
+        }
+
+        /// <summary>
+        /// Clear the equipped tool. HUD icon returns to the default sprite.
         /// </summary>
         public void ResetMode()
         {
             CurrentMode = InteractionMode.None;
             ActiveSeedId = null;
+            ClearConsumableSelection();
 
-            if (_growIconUiImage != null && _defaultGrowIcon != null)
+            if (_activeToolIcon != null && _defaultIcon != null)
             {
-                _growIconUiImage.sprite = _defaultGrowIcon;
+                _activeToolIcon.sprite = _defaultIcon;
             }
 
-            Debug.Log("[InteractionManager] Mode reset to: None.");
+            Debug.Log("[InteractionManager] Mode reset to None.");
+        }
+
+        private void ClearConsumableSelection()
+        {
+            ActiveConsumableInventoryItemId = null;
+            ActiveConsumableReferenceId = null;
+            ActiveCareActionType = null;
+        }
+
+        private void UpdateActiveToolIcon(string referenceId)
+        {
+            if (_activeToolIcon == null)
+            {
+                Debug.LogWarning("[InteractionManager] Active Tool Icon Image reference is missing on the Inspector.");
+                return;
+            }
+            if (InventoryManager.Instance == null)
+            {
+                Debug.LogError("[InteractionManager] InventoryManager.Instance is null. Cannot resolve tool icon.");
+                return;
+            }
+
+            var data = InventoryManager.Instance.GetItemData(referenceId);
+            if (data == null)
+            {
+                Debug.LogError($"[InteractionManager] CRITICAL: '{referenceId}' is NOT in the Item Catalog. Icon cannot update.");
+                return;
+            }
+            if (data.Icon == null)
+            {
+                Debug.LogError($"[InteractionManager] CRITICAL: Icon sprite missing on ItemDataSO '{referenceId}'.");
+                return;
+            }
+
+            _activeToolIcon.sprite = data.Icon;
+        }
+
+        private static string MapToCareActionType(ItemType type)
+        {
+            switch (type)
+            {
+                case ItemType.Water: return CareActionType.Water;
+                case ItemType.Fertilizer: return CareActionType.Fertilize;
+                case ItemType.Pesticide: return CareActionType.Pesticide;
+                default:
+                    Debug.LogError($"[InteractionManager] Unknown ItemType '{type}'. Defaulting to WATER.");
+                    return CareActionType.Water;
+            }
         }
     }
 }

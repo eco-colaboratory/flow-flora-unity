@@ -171,6 +171,71 @@ namespace EcoGame.Garden.Application.Managers
             }
         }
 
+        /// <summary>
+        /// Optimistically applies a consumable (water/fertilizer/pesticide) to the
+        /// flower on `plotId`. Decrements the chosen inventory entry locally and
+        /// syncs the CareAction with the server. Rolls back on failure.
+        /// </summary>
+        public async void OptimisticUseConsumable(string plotId, string actionType, string inventoryItemId, string referenceId)
+        {
+            var plot = GetPlot(plotId);
+            if (plot == null)
+            {
+                Debug.LogError($"[GardenManager] OptimisticUseConsumable: plot '{plotId}' not found.");
+                return;
+            }
+            if (!plot.IsOccupied)
+            {
+                Debug.LogWarning($"[GardenManager] OptimisticUseConsumable: plot {plotId} is empty.");
+                return;
+            }
+            if (plot.IsPendingSync)
+            {
+                Debug.LogWarning($"[GardenManager] OptimisticUseConsumable: plot {plotId} has a pending sync.");
+                return;
+            }
+            if (InventoryManager.Instance == null)
+            {
+                Debug.LogError("[GardenManager] InventoryManager.Instance is null.");
+                return;
+            }
+
+            var entry = InventoryManager.Instance.CurrentInventory?.Items.Find(i => i.Id == inventoryItemId);
+            if (entry == null || entry.Quantity <= 0)
+            {
+                Debug.LogError($"[GardenManager] OptimisticUseConsumable: inventory entry '{inventoryItemId}' missing or empty.");
+                return;
+            }
+
+            // LOCAL PREDICTION
+            plot.IsPendingSync = true;
+            InventoryManager.Instance.LocalRemoveItem(inventoryItemId, 1);
+            OnGardenStateUpdated?.Invoke(_currentPlots);
+
+            // BACKGROUND SYNC
+            try
+            {
+                var action = new CareAction(plotId, actionType, referenceId);
+                var request = new SyncBatchActionsRequest
+                {
+                    UserId = _currentUserId,
+                    Actions = new List<CareAction> { action }
+                };
+
+                var updated = await _syncBatchActionsUseCase.ExecuteAsync(request);
+                plot.IsPendingSync = false;
+                UpdateLocalState(updated);
+                OnActionSynced?.Invoke(plotId, actionType);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[GardenManager] Consumable sync failed: {ex.Message}. Rolling back.");
+                plot.IsPendingSync = false;
+                InventoryManager.Instance.LocalAddItem(inventoryItemId, 1);
+                OnGardenStateUpdated?.Invoke(_currentPlots);
+            }
+        }
+
         public async void SyncActions(List<CareAction> actions)
         {
             if (actions == null || actions.Count == 0) return;

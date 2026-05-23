@@ -51,18 +51,30 @@ namespace EcoGame.Inventory.Presentation.Presenters
                     return;
                 }
 
-                if (data.IsSeed)
+                var interaction = EcoGame.Garden.Application.Managers.InteractionManager.Instance;
+                if (interaction == null)
                 {
-                    // Equip the planting tool with the FlowerTemplate.Id — don't consume yet.
-                    if (EcoGame.Garden.Application.Managers.InteractionManager.Instance != null)
-                    {
-                        EcoGame.Garden.Application.Managers.InteractionManager.Instance.SelectSeedToPlant(data.Id);
-                        _view.SetVisible(false);
-                    }
+                    Debug.LogError("[InventoryPresenter] InteractionManager.Instance is null. Cannot equip tool.");
                     return;
                 }
 
-                // Consumables (and anything else with an effect): server-side decrement.
+                if (data.IsSeed)
+                {
+                    // Equip the planting tool — actual decrement happens when an empty plot is clicked.
+                    interaction.SelectSeedToPlant(data.Id);
+                    _view.SetVisible(false);
+                    return;
+                }
+
+                if (data.IsConsumable)
+                {
+                    // Equip the consumable — actual decrement happens when a planted flower is clicked.
+                    interaction.SelectConsumableToUse(entry, data);
+                    _view.SetVisible(false);
+                    return;
+                }
+
+                // Other categories (Decor, etc.): immediate server-side decrement.
                 var success = await InventoryManager.Instance.UseItem(inventoryItemId);
                 if (success) Debug.Log($"[InventoryPresenter] Used inventory entry {inventoryItemId} ({data.Id}).");
             };
