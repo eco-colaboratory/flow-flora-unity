@@ -444,6 +444,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Inventory.Application.Managers.InventoryManager
   _itemCatalog: {fileID: 11400000, guid: 05357fc65c103ad40b779a78d09800a6, type: 2}
   _useMockData: 1
+  _currentUserId: user_default
 --- !u!114 &459183536
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -566,7 +567,7 @@ GameObject:
   - component: {fileID: 488192284}
   - component: {fileID: 488192283}
   m_Layer: 5
-  m_Name: Grow_Icon_UI
+  m_Name: 'ActiveTool_Icon_UI '
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40879,8 +40880,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e903210b33aa7ee4d9b2aab8b598ba31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EcoGame.Garden.Application.Managers.InteractionManager
-  _growIconUiImage: {fileID: 488192284}
-  _defaultGrowIcon: {fileID: 0}
+  _activeToolIcon: {fileID: 488192284}
+  _defaultIcon: {fileID: 0}
 --- !u!4 &1079678916
 Transform:
   m_ObjectHideFlags: 0

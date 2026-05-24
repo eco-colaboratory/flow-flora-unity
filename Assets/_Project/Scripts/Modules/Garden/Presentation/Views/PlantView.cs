@@ -4,14 +4,24 @@ using EcoGame.Garden.Domain.Entities;
 namespace EcoGame.Garden.Presentation.Views
 {
     /// <summary>
-    /// Visual representation of the plant itself. Handles model swapping per stage.
+    /// Visual representation of the plant itself. Handles model swapping per stage
+    /// and forwards state to any attached PlantExpBarView for the level / EXP HUD.
     /// </summary>
     public class PlantView : MonoBehaviour
     {
+        [Header("Optional HUD")]
+        [Tooltip("Optional child EXP bar. Auto-found in children at runtime if not assigned.")]
+        [SerializeField] private PlantExpBarView _expBar;
+
         private PlantedFlower _currentState;
         private GameObject _currentModel;
 
-        public void UpdateVisuals(PlantedFlower state, GameObject stagePrefab)
+        private void Awake()
+        {
+            if (_expBar == null) _expBar = GetComponentInChildren<PlantExpBarView>(true);
+        }
+
+        public void UpdateVisuals(PlantedFlower state, GameObject stagePrefab, FlowerTemplate template)
         {
             if (state == null || stagePrefab == null) return;
 
@@ -21,6 +31,8 @@ namespace EcoGame.Garden.Presentation.Views
             }
 
             _currentState = state;
+
+            if (_expBar != null) _expBar.Refresh(state, template);
         }
 
         private void SwapModel(GameObject prefab)

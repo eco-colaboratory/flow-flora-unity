@@ -58,6 +58,21 @@ namespace EcoGame.Garden.Presentation.Views
                 {
                     Debug.LogError($"[PlotView] Plant prefab missing for FlowerTemplate '{flowerTemplateId}'.");
                 }
+
+                // Drive the EXP bar / level HUD on the spawned plant.
+                if (_currentPlantInstance != null && prefabToGrow != null)
+                {
+                    var plantView = _currentPlantInstance.GetComponent<PlantView>()
+                                    ?? _currentPlantInstance.GetComponentInChildren<PlantView>(true);
+                    if (plantView != null)
+                    {
+                        EcoGame.Garden.Domain.Entities.FlowerTemplate template = null;
+                        if (EcoGame.Garden.Application.Managers.GardenManager.Instance != null)
+                            template = EcoGame.Garden.Application.Managers.GardenManager.Instance.GetFlowerTemplate(flowerTemplateId);
+
+                        plantView.UpdateVisuals(plot.CurrentPlant, prefabToGrow, template);
+                    }
+                }
             }
             else if (_currentPlantInstance != null)
             {

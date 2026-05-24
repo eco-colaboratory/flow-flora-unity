@@ -160,7 +160,18 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
             if (isWater) plot.CurrentPlant.LastWateredAt = DateTime.UtcNow;
             else plot.CurrentPlant.LastFertilizedAt = DateTime.UtcNow;
 
-            Debug.Log($"[MockGardenService] {action.ActionType} +{item.ReceivedExp} XP on plot '{plot.Id}'");
+            // Recalculate CurrentStage from XP using the flower's stage table (server-authoritative).
+            if (_flowerTemplates.TryGetValue(plot.CurrentPlant.FlowerTemplateId, out var template))
+            {
+                int newStage = template.ComputeStageForXp(plot.CurrentPlant.CurrentXp);
+                if (newStage != plot.CurrentPlant.CurrentStage)
+                {
+                    Debug.Log($"[MockGardenService] Plant on plot '{plot.Id}' advanced to stage {newStage} (was {plot.CurrentPlant.CurrentStage}).");
+                    plot.CurrentPlant.CurrentStage = newStage;
+                }
+            }
+
+            Debug.Log($"[MockGardenService] {action.ActionType} +{item.ReceivedExp} XP on plot '{plot.Id}' (XP={plot.CurrentPlant.CurrentXp})");
         }
 
         public async Task<List<FlowerTemplate>> GetFlowerTemplatesAsync()
