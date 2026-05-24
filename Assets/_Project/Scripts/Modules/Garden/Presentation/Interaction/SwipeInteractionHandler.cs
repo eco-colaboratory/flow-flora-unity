@@ -84,6 +84,17 @@ namespace EcoGame.Garden.Presentation.Interaction
         {
             if (_affectedPlots.Count == 0) return;
 
+            if (InteractionManager.Instance != null &&
+                InteractionManager.Instance.CurrentMode == InteractionMode.Harvesting)
+            {
+                if (GardenManager.Instance != null)
+                    foreach (var plotView in _affectedPlots)
+                        GardenManager.Instance.OptimisticHarvest(plotView.PlotId);
+                else
+                    Debug.LogWarning("[SwipeInteractionHandler] GardenManager.Instance not found.");
+                return;
+            }
+
             var actions = new List<CareAction>();
             foreach (var plotView in _affectedPlots)
             {

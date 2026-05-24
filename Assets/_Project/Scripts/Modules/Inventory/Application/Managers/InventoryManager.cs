@@ -139,6 +139,40 @@ namespace EcoGame.Inventory.Application.Managers
             }
         }
 
+        /// <summary>
+        /// Optimistic harvest yield grant. Creates a new HarvestProduct entry if one
+        /// doesn't yet exist — unlike LocalAddItem which only increments existing entries.
+        /// </summary>
+        public void LocalGrantHarvestItem(string harvestProductId, int quantity = 1)
+        {
+            if (_currentInventory == null) return;
+            var existing = _currentInventory.Items.Find(
+                i => i.Category == ItemCategory.HarvestProduct && i.GetReferenceId() == harvestProductId);
+            if (existing != null)
+            {
+                existing.Quantity += quantity;
+            }
+            else
+            {
+                _currentInventory.Items.Add(InventoryItem.ForHarvestProduct(harvestProductId, quantity));
+            }
+            OnInventoryUpdated?.Invoke(_currentInventory);
+        }
+
+        /// <summary>
+        /// Harvest rollback helper. Removes quantity from a HarvestProduct entry; prunes when zero.
+        /// </summary>
+        public void LocalRevokeHarvestItem(string harvestProductId, int quantity = 1)
+        {
+            if (_currentInventory == null) return;
+            var entry = _currentInventory.Items.Find(
+                i => i.Category == ItemCategory.HarvestProduct && i.GetReferenceId() == harvestProductId);
+            if (entry == null) return;
+            entry.Quantity -= quantity;
+            if (entry.Quantity <= 0) _currentInventory.Items.Remove(entry);
+            OnInventoryUpdated?.Invoke(_currentInventory);
+        }
+
         private InventoryItem FindEntry(string inventoryItemId)
         {
             if (_currentInventory == null) return null;

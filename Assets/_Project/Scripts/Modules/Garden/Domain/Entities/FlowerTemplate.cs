@@ -17,6 +17,7 @@ namespace EcoGame.Garden.Domain.Entities
         public int BasePrice;
         public string ImageUrl;
         public string SynergyId;
+        public string HarvestProductId; // Item.Id yielded when this flower is harvested at max stage
 
         // Client-side balancing data (not in DB; loaded from ScriptableObject / metadata endpoint)
         public List<StageDefinition> Stages;

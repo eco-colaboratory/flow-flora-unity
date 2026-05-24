@@ -13,6 +13,7 @@ namespace EcoGame.Garden.Application.Managers
         None,
         Planting,
         UsingConsumable,
+        Harvesting,
     }
 
     /// <summary>
@@ -95,6 +96,19 @@ namespace EcoGame.Garden.Application.Managers
             UpdateActiveToolIcon(data.Id);
 
             Debug.Log($"[InteractionManager] Equipped consumable '{data.Id}' ({ActiveCareActionType}). Click a planted flower to apply.");
+        }
+
+        /// <summary>
+        /// Enter harvest mode. The next click (or swipe) on a max-stage plot will harvest it.
+        /// </summary>
+        public void SelectHarvestMode()
+        {
+            CurrentMode = InteractionMode.Harvesting;
+            ActiveSeedId = null;
+            ClearConsumableSelection();
+            if (_activeToolIcon != null && _defaultIcon != null)
+                _activeToolIcon.sprite = _defaultIcon;
+            Debug.Log("[InteractionManager] Harvest mode selected.");
         }
 
         /// <summary>

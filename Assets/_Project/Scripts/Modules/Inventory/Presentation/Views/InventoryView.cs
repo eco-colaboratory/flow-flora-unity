@@ -65,6 +65,7 @@ namespace EcoGame.Inventory.Presentation.Views
             _tabSeed?.RegisterCallback<ClickEvent>(_ => SelectTab(ItemCategory.Seed, _tabSeed));
             _tabConsumable?.RegisterCallback<ClickEvent>(_ => SelectTab(ItemCategory.Consumable, _tabConsumable));
             _tabDecor?.RegisterCallback<ClickEvent>(_ => SelectTab(ItemCategory.Decor, _tabDecor));
+            // HarvestProduct items intentionally not tabbed — visible in All only (MVP).
         }
 
         private void SelectTab(ItemCategory? category, Button selectedTab)
@@ -158,6 +159,7 @@ namespace EcoGame.Inventory.Presentation.Views
             _itemNameLabel.text = data.DisplayName;
             _itemDescriptionLabel.text = data.Description;
             // Both seeds (equip) and consumables (consume) use the Use button.
+            // HarvestProduct: Use disabled by design — no consumption use case at MVP.
             _useButton?.SetEnabled(data.IsSeed || data.IsConsumable);
 
             if (_itemPreview != null)

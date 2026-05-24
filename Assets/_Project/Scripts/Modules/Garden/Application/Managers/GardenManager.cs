@@ -236,6 +236,72 @@ namespace EcoGame.Garden.Application.Managers
             }
         }
 
+        /// <summary>
+        /// Optimistically harvests the fully-grown flower on `plotId`.
+        /// Clears the plot locally, grants the harvest product to inventory,
+        /// syncs with the server, and rolls back on failure.
+        /// </summary>
+        public async void OptimisticHarvest(string plotId)
+        {
+            var plot = GetPlot(plotId);
+            if (plot == null || !plot.IsOccupied || plot.IsPendingSync)
+            {
+                Debug.LogWarning($"[GardenManager] Cannot harvest plot {plotId}: empty, missing, or pending sync.");
+                return;
+            }
+
+            var plant = plot.CurrentPlant;
+            if (!_flowerTemplates.TryGetValue(plant.FlowerTemplateId, out var template))
+            {
+                Debug.LogError($"[GardenManager] OptimisticHarvest: FlowerTemplate '{plant.FlowerTemplateId}' not found.");
+                return;
+            }
+
+            if (plant.CurrentStage < template.MaxStageLevel)
+            {
+                Debug.LogWarning($"[GardenManager] Plot {plotId}: plant at stage {plant.CurrentStage}, max is {template.MaxStageLevel}. Not ready to harvest.");
+                return;
+            }
+
+            string harvestProductId = template.HarvestProductId;
+            if (string.IsNullOrEmpty(harvestProductId))
+            {
+                Debug.LogError($"[GardenManager] FlowerTemplate '{template.Id}' has no HarvestProductId.");
+                return;
+            }
+
+            // LOCAL PREDICTION
+            var plantSnapshot = plant.DeepCopy();
+            plot.IsPendingSync = true;
+            plot.Clear();
+            InventoryManager.Instance?.LocalGrantHarvestItem(harvestProductId, 1);
+            OnGardenStateUpdated?.Invoke(_currentPlots);
+
+            // BACKGROUND SYNC
+            try
+            {
+                var action = new CareAction(plotId, CareActionType.Harvest, harvestProductId);
+                var request = new SyncBatchActionsRequest
+                {
+                    UserId = _currentUserId,
+                    Actions = new List<CareAction> { action }
+                };
+
+                var updated = await _syncBatchActionsUseCase.ExecuteAsync(request);
+                plot.IsPendingSync = false;
+                UpdateLocalState(updated);
+                OnActionSynced?.Invoke(plotId, CareActionType.Harvest);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[GardenManager] Harvest sync failed: {ex.Message}. Rolling back.");
+                plot.Plant(plantSnapshot);
+                plot.IsPendingSync = false;
+                InventoryManager.Instance?.LocalRevokeHarvestItem(harvestProductId, 1);
+                OnGardenStateUpdated?.Invoke(_currentPlots);
+            }
+        }
+
         public async void SyncActions(List<CareAction> actions)
         {
             if (actions == null || actions.Count == 0) return;

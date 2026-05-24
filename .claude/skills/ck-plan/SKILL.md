@@ -61,13 +61,51 @@ Spawn **2 `researcher` agents in parallel**:
 
 ---
 
+### Step 1.5 — Architecture Gate (runs before planner)
+
+Before spawning the planner, validate the proposed approach against the project's Clean Architecture rules. Output this block:
+
+```
+# Architecture Gate:
+#   Layer mapping:
+#     Domain      → [files that are pure C#, zero UnityEngine, [Serializable] only]
+#     Application → [Use Cases + MonoBehaviour Managers]
+#     Infra       → [service impls, ScriptableObject data, mock services]
+#     Presentation→ [Views, Presenters, UI Toolkit controllers]
+#
+#   Dependency arrows: Presentation → Application → Infra; Domain knows nothing above it.
+#   Violations? → [list any file that crosses a boundary, or "none"]
+#
+#   Anti-pattern flags:
+#     Hardcoded fallback IDs in C# logic?     → [YES/NO]
+#     FindObjectOfType / GameObject.Find?      → [YES/NO]
+#     Input.GetKey* (legacy Input)?            → [YES/NO]
+#     async void on non-Unity-event methods?   → [YES/NO]
+#     Magic strings for ActionType >2 times?  → [YES/NO]
+#
+#   Verdict: [PASS | BLOCK (list violations)]
+```
+
+**BLOCK rules:**
+- Any `MonoBehaviour` or `using UnityEngine` proposed in a Domain file → BLOCK; lift logic to Application/Use Case.
+- Any hardcoded fallback ID in C# logic → BLOCK; replace with `LogError` + early-return.
+- Any `FindObjectOfType` / `GameObject.Find` → BLOCK; use `[SerializeField]` or Singleton-lite.
+- `async void` outside Unity event callbacks (`Start`, `OnEnable`, `OnClick`) → BLOCK; use `async Task`.
+
+**Phase slice order** — phases must flow: `Domain → Application → Infrastructure → Presentation`. Flag and split any phase that mixes multiple layers unless the change is trivially small (≤ 5 lines across layers).
+
+On PASS (or after BLOCK is resolved): proceed to Step 2.
+
+---
+
 ### Step 2 — Plan Creation
 
-Spawn the **`planner` agent** with: feature description + mode + research reports + test flag + spec file path (if any).
+Spawn the **`planner` agent** with: feature description + mode + research reports + test flag + spec file path (if any) + **Architecture Gate output**.
 
 - **`--tdd`**: planner adds `### Tests to Write First` to each phase, derived from spec acceptance criteria
 - **`--no-test`**: planner notes `testing: skipped` in each phase header
 - **Spec provided**: planner maps each phase to the P1/P2/P3 stories it covers
+- **Each phase file must include** a `## Layer` line listing which Clean Architecture layer(s) it touches, and a `## Files` table with each file's layer label.
 
 Agent writes:
 ```
@@ -105,6 +143,28 @@ Output the exact cook command:
 Ready to cook:
 /ck:cook [--fast | --hard] [--no-test | --tdd] plans/{slug}/plan.md
 ```
+
+---
+
+---
+
+### Step 5 — Unity Config Doc (if applicable)
+
+After `/ck:cook` completes: if the feature requires any **Unity Editor configuration** (new components, prefab setup, ScriptableObject assets, scene wiring, Inspector assignments), create:
+
+```
+docs/{slug}/unity_implement.md
+```
+
+Include:
+- What assets to create (ScriptableObjects, prefabs, materials) — file names, menu paths
+- Which components to attach and to which GameObjects
+- Which Inspector fields to fill in and with what values
+- How to wire drag-and-drop references between GameObjects
+- A smoke test checklist to verify the config works end-to-end
+- A troubleshooting table for common mistakes
+
+**Skip Step 5** if the feature is pure C# logic with no Editor interaction (e.g. domain entity, use case, repository).
 
 ---
 

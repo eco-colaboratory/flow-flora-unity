@@ -33,6 +33,7 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
                 Name = "Sunflower",
                 BasePrice = 50,
                 SynergyId = null,
+                HarvestProductId = "harvest_sunflower_bloom",
             };
             sunflower.Stages.Add(new StageDefinition { Level = 1, XpRequired = 0, ModelKey = "stage_seedling" });
             sunflower.Stages.Add(new StageDefinition { Level = 4, XpRequired = 100, ModelKey = "stage_young" });
@@ -44,6 +45,7 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
                 Name = "Rose",
                 BasePrice = 80,
                 SynergyId = null,
+                HarvestProductId = "harvest_rose_bloom",
             };
             rose.Stages.Add(new StageDefinition { Level = 1, XpRequired = 0, ModelKey = "stage_seedling" });
             rose.Stages.Add(new StageDefinition { Level = 4, XpRequired = 120, ModelKey = "stage_young" });
@@ -87,7 +89,7 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
         {
             await Task.Delay(50);
             Debug.Log($"[MockGardenService] Fetched garden state for user: {userId}");
-            return _mockPlots;
+            return _mockPlots.ConvertAll(p => p.DeepCopy());
         }
 
         public async Task<bool> SavePlotStateAsync(string userId, Plot plot)
@@ -119,10 +121,13 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
                     case CareActionType.Pesticide:
                         TryApplyConsumable(plot, action, isWater: false);
                         break;
+                    case CareActionType.Harvest:
+                        TryHarvest(plot, action);
+                        break;
                 }
             }
 
-            return _mockPlots;
+            return _mockPlots.ConvertAll(p => p.DeepCopy());
         }
 
         private void TryPlant(Plot plot, CareAction action, string userId)
@@ -172,6 +177,17 @@ namespace EcoGame.Garden.Infrastructure.Services_MockData
             }
 
             Debug.Log($"[MockGardenService] {action.ActionType} +{item.ReceivedExp} XP on plot '{plot.Id}' (XP={plot.CurrentPlant.CurrentXp})");
+        }
+
+        private void TryHarvest(Plot plot, CareAction action)
+        {
+            if (!plot.IsOccupied || plot.CurrentPlant == null)
+            {
+                Debug.LogWarning($"[MockGardenService] Refused HARVEST on plot '{plot.Id}' — empty.");
+                return;
+            }
+            plot.Clear();
+            Debug.Log($"[MockGardenService] HARVEST confirmed for plot '{plot.Id}'");
         }
 
         public async Task<List<FlowerTemplate>> GetFlowerTemplatesAsync()

@@ -12,6 +12,7 @@ namespace EcoGame.Garden.Domain.Entities
         public const string Water = "WATER";
         public const string Fertilize = "FERTILIZE";
         public const string Pesticide = "PESTICIDE";
+        public const string Harvest = "HARVEST";
     }
 
     /// <summary>

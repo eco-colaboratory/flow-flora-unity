@@ -32,5 +32,17 @@ namespace EcoGame.Garden.Domain.Entities
             LastWateredAt = DateTime.MinValue;
             LastFertilizedAt = DateTime.MinValue;
         }
+
+        public PlantedFlower DeepCopy() => new PlantedFlower
+        {
+            Id = Id,
+            FlowerTemplateId = FlowerTemplateId,
+            UserId = UserId,
+            CurrentXp = CurrentXp,
+            CurrentStage = CurrentStage,
+            PlantedAt = PlantedAt,
+            LastWateredAt = LastWateredAt,
+            LastFertilizedAt = LastFertilizedAt
+        };
     }
 }

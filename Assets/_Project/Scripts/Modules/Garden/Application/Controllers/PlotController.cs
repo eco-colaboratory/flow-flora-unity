@@ -28,6 +28,9 @@ namespace EcoGame.Garden.Application.Controllers
                 case InteractionMode.UsingConsumable:
                     HandleConsumable();
                     break;
+                case InteractionMode.Harvesting:
+                    HandleHarvesting();
+                    break;
                 default:
                     Debug.Log($"[PlotController] Clicked on plot {_plotId} with no tool equipped.");
                     break;
@@ -83,6 +86,25 @@ namespace EcoGame.Garden.Application.Controllers
             GardenManager.Instance.OptimisticPlant(_plotId, flowerTemplateId);
 
             if (owned <= 1) InteractionManager.Instance.ResetMode();
+        }
+
+        private void HandleHarvesting()
+        {
+            var plot = GardenManager.Instance.GetPlot(_plotId);
+            if (plot == null) return;
+
+            if (!plot.IsOccupied)
+            {
+                Debug.LogWarning($"[PlotController] Cannot harvest empty plot {_plotId}.");
+                return;
+            }
+            if (plot.IsPendingSync)
+            {
+                Debug.LogWarning($"[PlotController] Plot {_plotId} has a pending sync. Try again in a moment.");
+                return;
+            }
+
+            GardenManager.Instance.OptimisticHarvest(_plotId);
         }
 
         private void HandleConsumable()

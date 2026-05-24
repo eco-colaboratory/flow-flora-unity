@@ -48,6 +48,15 @@ namespace EcoGame.Inventory.Domain.Entities
                 Category = ItemCategory.Decor
             };
 
+        public static InventoryItem ForHarvestProduct(string itemId, int quantity)
+            => new InventoryItem
+            {
+                Id = Guid.NewGuid().ToString(),
+                ItemId = itemId,
+                Quantity = quantity,
+                Category = ItemCategory.HarvestProduct
+            };
+
         /// <summary>
         /// Returns the active reference ID regardless of category.
         /// Useful for catalog lookups when the caller doesn't care which kind it is.
@@ -59,6 +68,7 @@ namespace EcoGame.Inventory.Domain.Entities
                 case ItemCategory.Seed: return FlowerTemplateId;
                 case ItemCategory.Consumable: return ItemId;
                 case ItemCategory.Decor: return DecorId;
+                case ItemCategory.HarvestProduct: return ItemId;
                 default: return null;
             }
         }

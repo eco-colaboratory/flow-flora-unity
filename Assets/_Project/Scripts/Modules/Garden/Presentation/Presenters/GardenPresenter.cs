@@ -56,6 +56,7 @@ namespace EcoGame.Garden.Presentation.Presenters
 
         private void HandleActionSynced(string plotId, string actionType)
         {
+            if (actionType == EcoGame.Garden.Domain.Entities.CareActionType.Harvest) return;
             var view = _plotViews.Find(v => v.PlotId == plotId);
             if (view != null) view.PlayCareEffect(actionType);
         }

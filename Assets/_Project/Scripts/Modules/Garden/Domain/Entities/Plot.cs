@@ -40,5 +40,14 @@ namespace EcoGame.Garden.Domain.Entities
             IsOccupied = false;
             CurrentPlant = null;
         }
+
+        public Plot DeepCopy()
+        {
+            var copy = new Plot(Id, GardenId, PlotIndex);
+            copy.IsOccupied = IsOccupied;
+            copy.IsPendingSync = IsPendingSync;
+            copy.CurrentPlant = CurrentPlant?.DeepCopy();
+            return copy;
+        }
     }
 }
