@@ -53,6 +53,9 @@ TagManager:
   - name: Player
     uniqueID: 1973629337
     locked: 0
+  - name: UI
+    uniqueID: 3307583689
+    locked: 0
   - name: Icon
     uniqueID: 3374053629
     locked: 0

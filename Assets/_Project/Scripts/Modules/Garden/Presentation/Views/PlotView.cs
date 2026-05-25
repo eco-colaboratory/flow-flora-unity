@@ -60,7 +60,7 @@ namespace EcoGame.Garden.Presentation.Views
                 }
 
                 // Drive the EXP bar / level HUD on the spawned plant.
-                if (_currentPlantInstance != null && prefabToGrow != null)
+                if (_currentPlantInstance != null)
                 {
                     var plantView = _currentPlantInstance.GetComponent<PlantView>()
                                     ?? _currentPlantInstance.GetComponentInChildren<PlantView>(true);
@@ -70,7 +70,7 @@ namespace EcoGame.Garden.Presentation.Views
                         if (EcoGame.Garden.Application.Managers.GardenManager.Instance != null)
                             template = EcoGame.Garden.Application.Managers.GardenManager.Instance.GetFlowerTemplate(flowerTemplateId);
 
-                        plantView.UpdateVisuals(plot.CurrentPlant, prefabToGrow, template);
+                        plantView.UpdateVisuals(plot.CurrentPlant, template);
                     }
                 }
             }

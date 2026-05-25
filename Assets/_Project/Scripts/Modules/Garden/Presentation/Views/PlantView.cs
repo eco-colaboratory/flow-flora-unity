@@ -14,33 +14,21 @@ namespace EcoGame.Garden.Presentation.Views
         [SerializeField] private PlantExpBarView _expBar;
 
         private PlantedFlower _currentState;
-        private GameObject _currentModel;
 
         private void Awake()
         {
             if (_expBar == null) _expBar = GetComponentInChildren<PlantExpBarView>(true);
         }
 
-        public void UpdateVisuals(PlantedFlower state, GameObject stagePrefab, FlowerTemplate template)
+        /// <summary>
+        /// Refreshes the EXP bar display. Stage model swapping is deferred until
+        /// per-stage art assets exist — the plant prefab itself is the visual for all stages at MVP.
+        /// </summary>
+        public void UpdateVisuals(PlantedFlower state, FlowerTemplate template)
         {
-            if (state == null || stagePrefab == null) return;
-
-            if (_currentModel == null || _currentState?.CurrentStage != state.CurrentStage)
-            {
-                SwapModel(stagePrefab);
-            }
-
+            if (state == null) return;
             _currentState = state;
-
             if (_expBar != null) _expBar.Refresh(state, template);
-        }
-
-        private void SwapModel(GameObject prefab)
-        {
-            if (_currentModel != null) Destroy(_currentModel);
-            _currentModel = Instantiate(prefab, transform);
-            _currentModel.transform.localPosition = Vector3.zero;
-            transform.localScale = Vector3.one * 0.8f;
         }
     }
 }
